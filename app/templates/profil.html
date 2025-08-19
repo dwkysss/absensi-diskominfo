@@ -1,0 +1,140 @@
+{% extends 'base.html' %} {% block title %}Profil Saya{% endblock %} {% block
+content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-lg-4">
+      <div class="card mb-4">
+        <div class="card-body text-center">
+          <img
+            src="{{ url_for('static', filename='uploads/profile_pics/' + (user.foto_profil or 'default.jpeg')) }}"
+            alt="Foto Profil"
+            class="rounded-circle img-fluid"
+            style="width: 150px; height: 150px; object-fit: cover"
+          />
+          <h5 class="my-3">{{ user.nama }}</h5>
+          <p class="text-muted mb-1">
+            {{ user.jabatan or 'Jabatan belum diisi' }}
+          </p>
+          <p class="text-muted mb-4">Diskominfo Kab. Bandung</p>
+        </div>
+      </div>
+      <div class="card mb-4">
+        <div class="card-header">⚙️ Pengaturan Akun</div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush">
+            <li
+              class="list-group-item d-flex justify-content-between align-items-center flex-wrap"
+            >
+              <a
+                href="{{ url_for('setup_wajah') }}"
+                class="text-decoration-none"
+                >Daftarkan / Ubah Data Wajah</a
+              >
+            </li>
+            <li
+              class="list-group-item d-flex justify-content-between align-items-center flex-wrap"
+            >
+              <a
+                href="{{ url_for('ganti_password') }}"
+                class="text-decoration-none"
+                >Ganti Password</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card mb-4">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="card-title mb-0">🧾 Informasi Akun</h5>
+            <a
+              href="{{ url_for('edit_profil') }}"
+              class="btn btn-outline-primary btn-sm"
+              >Edit Profil</a
+            >
+          </div>
+          <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Nama Lengkap</p></div>
+            <div class="col-sm-9">
+              <p class="text-muted mb-0">{{ user.nama }}</p>
+            </div>
+          </div>
+          <hr />
+          <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Email</p></div>
+            <div class="col-sm-9">
+              <p class="text-muted mb-0">{{ user.email or 'Belum diisi' }}</p>
+            </div>
+          </div>
+          <hr />
+          <div class="row">
+            <div class="col-sm-3"><p class="mb-0">NIP</p></div>
+            <div class="col-sm-9">
+              <p class="text-muted mb-0">{{ user.nip }}</p>
+            </div>
+          </div>
+          <hr />
+          <div class="row">
+            <div class="col-sm-3"><p class="mb-0">Status</p></div>
+            <div class="col-sm-9">
+              <p class="text-muted mb-0">
+                <span class="badge bg-success"
+                  >{{ user.status_kepegawaian }}</span
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title mb-3">📊 Statistik Bulan Ini</h5>
+              <p>Total Hadir: <strong>{{ statistik.hadir }} hari</strong></p>
+              <p>Persentase Kehadiran:</p>
+              <div class="progress">
+                <div
+                  class="progress-bar"
+                  role="progressbar"
+                  style="width: {{ statistik.persentase }}%"
+                  aria-valuenow="{{ statistik.persentase }}"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                >
+                  {{ statistik.persentase }}%
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body">
+              <h5 class="card-title mb-3">📝 Riwayat Absen Singkat</h5>
+              <ul class="list-group list-group-flush">
+                {% for record in riwayat %}
+                <li class="list-group-item d-flex justify-content-between">
+                  <span
+                    >{{ record.timestamp.strftime('%d %b') }} -
+                    <span class="text-capitalize"
+                      >{{ record.tipe_absen }}</span
+                    ></span
+                  >
+                  <small>{{ record.timestamp.strftime('%H:%M') }}</small>
+                </li>
+                {% else %}
+                <li class="list-group-item">Belum ada riwayat.</li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

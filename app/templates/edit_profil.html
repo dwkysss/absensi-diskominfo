@@ -1,0 +1,71 @@
+{% extends 'base.html' %} {% block title %}Edit Profil{% endblock %} {% block
+content %}
+<div class="container mt-5" style="max-width: 700px">
+  <h1 class="text-center">Edit Profil</h1>
+  <p class="text-center text-muted">Perbarui informasi pribadi Anda.</p>
+
+  <div class="card p-4 mt-3">
+    <form method="POST" enctype="multipart/form-data">
+      <div class="mb-3">
+        <label for="nama" class="form-label">Nama Lengkap</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nama"
+          name="nama"
+          value="{{ user.nama }}"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nip"
+          name="nip"
+          value="{{ user.nip }}"
+          readonly
+        />
+        <div class="form-text">NIP tidak dapat diubah.</div>
+      </div>
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input
+          type="email"
+          class="form-control"
+          id="email"
+          name="email"
+          value="{{ user.email or '' }}"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="jabatan" class="form-label">Jabatan</label>
+        <input
+          type="text"
+          class="form-control"
+          id="jabatan"
+          name="jabatan"
+          value="{{ user.jabatan or '' }}"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="foto_profil" class="form-label"
+          >Ganti Foto Profil (Opsional)</label
+        >
+        <input
+          class="form-control"
+          type="file"
+          id="foto_profil"
+          name="foto_profil"
+          accept="image/jpeg, image/png"
+        />
+      </div>
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="{{ url_for('profil') }}" class="btn btn-secondary">Batal</a>
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

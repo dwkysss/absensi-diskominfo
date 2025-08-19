@@ -1,0 +1,240 @@
+{% extends 'admin/admin_base.html' %} {% block title %}Manajemen Foto Kegiatan{%
+endblock %} {% block content %}
+<style>
+  .gallery-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  .gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="mb-0">Manajemen Foto Kegiatan</h1>
+</div>
+
+<div class="row">
+  <!-- Kolom Kiri: Form Upload & Kategori -->
+  <div class="col-lg-4">
+    <!-- Form Tambah Kategori -->
+    <div class="card mb-4 shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="bi bi-tags-fill me-2"></i>Manajemen Kategori
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <input type="hidden" name="action" value="add_category" />
+          <div class="input-group mb-3">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Nama Kategori Baru"
+              name="category_name"
+              required
+            />
+            <button class="btn btn-secondary" type="submit">Tambah</button>
+          </div>
+        </form>
+        <ul class="list-group">
+          {% for category in categories %}
+          <li
+            class="list-group-item d-flex justify-content-between align-items-center"
+          >
+            {{ category.name }}
+            <form
+              action="{{ url_for('admin_delete_category', category_id=category.id) }}"
+              method="POST"
+              onsubmit="return confirm('Yakin ingin menghapus kategori ini?');"
+            >
+              <button
+                type="submit"
+                class="btn-close"
+                aria-label="Close"
+              ></button>
+            </form>
+          </li>
+          {% else %}
+          <li class="list-group-item text-muted">Belum ada kategori.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Form Upload Foto -->
+    <div class="card shadow-sm">
+      <div class="card-header">
+        <h5 class="mb-0">
+          <i class="bi bi-cloud-upload-fill me-2"></i>Unggah Foto
+        </h5>
+      </div>
+      <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+          <input type="hidden" name="action" value="upload_photo" />
+          <div class="mb-3">
+            <label for="photo" class="form-label">Pilih File Foto</label>
+            <input
+              class="form-control"
+              type="file"
+              id="photo"
+              name="photo"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="caption" class="form-label">Keterangan</label>
+            <textarea
+              class="form-control"
+              id="caption"
+              name="caption"
+              rows="2"
+            ></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="category_id" class="form-label">Kategori</label>
+            <select class="form-select" id="category_id" name="category_id">
+              <option value="">Tanpa Kategori</option>
+              {% for category in categories %}
+              <option value="{{ category.id }}">{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="d-grid">
+            <button type="submit" class="btn btn-primary">
+              Unggah & Deteksi Wajah
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kolom Kanan: Galeri Foto -->
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-images me-2"></i>Galeri Foto</h5>
+        <div class="d-flex align-items-center">
+            <form action="{{ url_for('admin_recheck_photos') }}" method="POST" class="me-2">
+                <button type="submit" class="btn btn-sm btn-primary" title="Pindai ulang semua foto untuk menemukan wajah baru.">
+                    <i class="bi bi-arrow-clockwise"></i> Cek Ulang
+                </button>
+            </form>
+            <form method="GET" class="d-flex align-items-center">
+                <select name="filter" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="all" {% if current_filter == 'all' %}selected{% endif %}>Semua Kategori</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if current_filter|string == category.id|string %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+          {% for photo in photos %}
+          <div class="col">
+            <div class="card h-100 gallery-card">
+              <img
+                src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+                class="card-img-top"
+                alt="Foto Kegiatan"
+                style="height: 180px; object-fit: cover"
+              />
+              <div class="card-body pb-2">
+                <p class="card-text small">{{ photo.caption }}</p>
+              </div>
+              <div class="card-footer bg-transparent border-top-0 pt-0">
+                <small class="text-muted"
+                  >Kategori: {{ photo.category.name if photo.category else 'N/A'
+                  }}</small
+                ><br />
+                <a href="#" class="text-muted small text-decoration-none" 
+                   data-bs-toggle="modal" 
+                   data-bs-target="#namesModal"
+                   data-photo-caption="{{ photo.caption or 'Foto Kegiatan' }}"
+                   data-names="{{ photo.recognized_users|map(attribute='nama')|join(',') }}">
+                  Wajah Terdeteksi: <strong>{{ photo.recognized_users|length }}</strong>
+                </a>
+                <hr class="my-2" />
+                <div class="d-flex justify-content-end">
+                  <a
+                    href="{{ url_for('admin_edit_photo', photo_id=photo.id) }}"
+                    class="btn btn-sm btn-outline-warning me-2"
+                    >Edit</a
+                  >
+                  <form
+                    action="{{ url_for('admin_delete_photo', photo_id=photo.id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Anda yakin ingin menghapus foto ini?');"
+                  >
+                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                      Hapus
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% else %}
+          <div class="col-12">
+            <p class="text-center text-muted mt-5">Tidak ada foto kegiatan yang cocok dengan filter ini.</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal untuk menampilkan daftar nama -->
+<div class="modal fade" id="namesModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="namesModalLabel">Wajah yang Dikenali</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">Daftar pegawai yang dikenali dalam foto:</p>
+        <ul id="namesList" class="list-group"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const namesModal = document.getElementById('namesModal');
+        if (namesModal) {
+            namesModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const namesString = button.getAttribute('data-names');
+                const caption = button.getAttribute('data-photo-caption');
+                const namesList = namesModal.querySelector('#namesList');
+                const modalTitle = namesModal.querySelector('.modal-title');
+
+                modalTitle.textContent = `Wajah Dikenali di Foto "${caption}"`;
+                namesList.innerHTML = '';
+
+                if (namesString) {
+                    const namesArray = namesString.split(',');
+                    namesArray.forEach(name => {
+                        const li = document.createElement('li');
+                        li.className = 'list-group-item';
+                        li.textContent = name.trim();
+                        namesList.appendChild(li);
+                    });
+                } else {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item text-muted';
+                    li.textContent = 'Tidak ada wajah yang dikenali.';
+                    namesList.appendChild(li);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

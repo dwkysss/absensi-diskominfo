@@ -1,0 +1,42 @@
+{% extends 'base.html' %} {% block title %}Login{% endblock %} {% block content
+%}
+<div class="container mt-5" style="max-width: 500px">
+  <h1 class="text-center">Login Sistem</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="card p-4 mt-3">
+    <form method="POST" action="{{ url_for('login') }}">
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input type="text" class="form-control" id="nip" name="nip" required />
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control"
+          id="password"
+          name="password"
+          required
+        />
+      </div>
+
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Login</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="text-center mt-3">
+    <p>
+      Belum punya akun?
+      <a href="{{ url_for('register') }}">Daftar di sini</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

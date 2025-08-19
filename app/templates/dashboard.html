@@ -1,0 +1,188 @@
+{% extends 'base.html' %} {% block title %}Dashboard{% endblock %} {% block
+content %}
+<style>
+  .dashboard-card {
+    border: none;
+    border-radius: 0.75rem; /* Rounded corners */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease-in-out;
+  }
+  .dashboard-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  }
+  .table-borderless thead th {
+    border-bottom: 2px solid #e9ecef;
+    font-weight: 600;
+    color: #495057;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+  }
+  /* Kelas avatar tidak lagi dibutuhkan untuk gambar, tapi kita simpan jika ada ikon lain */
+  .avatar {
+    width: 50px;
+    height: 50px;
+    background-color: #e9ecef;
+    color: #495057;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .summary-list .list-group-item {
+    border: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+</style>
+
+  <div class="row">
+    <div class="col-lg-4">
+      <div class="card dashboard-card mb-4">
+        <div class="card-body p-4">
+          <div class="d-flex align-items-center mb-3">
+            
+            <!-- PERBAIKAN DI SINI: Mengganti ikon dengan foto profil -->
+            <img
+              src="{{ url_for('static', filename='uploads/profile_pics/' + (user.foto_profil or 'default.jpeg')) }}"
+              alt="Foto Profil"
+              class="rounded-circle me-3"
+              style="width: 50px; height: 50px; object-fit: cover"
+            />
+            
+            <div>
+              <h5 class="card-title mb-0">{{ user.nama }}</h5>
+              <p class="card-text text-muted mb-0">NIP: {{ user.nip }}</p>
+            </div>
+          </div>
+          <p class="card-text">
+            <strong>Jabatan:</strong> {{ user.jabatan or 'Belum diisi' }}
+          </p>
+          <a
+            href="{{ url_for('profil') }}"
+            class="btn btn-outline-primary mt-2"
+          >
+            Lihat Profil <i class="bi bi-arrow-right-short"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="card dashboard-card mb-4">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-1">Ringkasan Hari Ini</h5>
+          <p class="text-muted small mb-3">
+            {{ now.strftime('%A, %d %B %Y') }}
+          </p>
+
+          {% set status_class = 'bg-secondary' %} {% if 'masuk' in
+          ringkasan.status|lower %} {% set status_class = 'bg-success' %} {%
+          elif 'terlambat' in ringkasan.status|lower %} {% set status_class =
+          'bg-warning' %} {% elif 'selesai' in ringkasan.status|lower %} {% set
+          status_class = 'bg-info' %} {% else %} {% set
+          status_class = 'bg-danger' %} {% endif %}
+
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span>Status Kehadiran</span>
+            <span class="badge rounded-pill {{ status_class }}"
+              >{{ ringkasan.status }}</span
+            >
+          </div>
+
+          <ul class="list-group list-group-flush summary-list">
+            <li class="list-group-item d-flex justify-content-between">
+              <span
+                ><i class="bi bi-box-arrow-in-right text-success me-2"></i>Jam
+                Masuk</span
+              >
+              <strong
+                >{{ ringkasan.jam_masuk.strftime('%H:%M:%S') if
+                ringkasan.jam_masuk else '-' }}</strong
+              >
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span
+                ><i class="bi bi-box-arrow-left text-danger me-2"></i>Jam
+                Pulang</span
+              >
+              <strong
+                >{{ ringkasan.jam_pulang.strftime('%H:%M:%S') if
+                ringkasan.jam_pulang else '-' }}</strong
+              >
+            </li>
+            <li class="list-group-item d-flex justify-content-between">
+              <span
+                ><i class="bi bi-hourglass-split text-primary me-2"></i>Durasi
+                Kerja</span
+              >
+              <strong>{{ ringkasan.durasi or '-' }}</strong>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-8">
+      <div class="card dashboard-card">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-3">⏱️ Riwayat Absensi Terbaru</h5>
+          <div class="table-responsive">
+            <table class="table table-borderless table-hover">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Tipe Absen</th>
+                  <th>Jam</th>
+                  <th>Lokasi (Lat, Lon)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for record in riwayat %}
+                <tr>
+                  <td>{{ record.timestamp.strftime('%d %b %Y') }}</td>
+                  <td>
+                    {% if record.tipe_absen == 'masuk' %}
+                    <span class="badge bg-light text-success">Masuk</span>
+                    {% elif record.tipe_absen == 'pulang' %}
+                    <span class="badge bg-light text-danger">Pulang</span>
+                    {% else %}
+                    <span class="badge bg-light text-info text-capitalize">{{ record.tipe_absen }}</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ record.timestamp.strftime('%H:%M:%S') }}</td>
+                  <td>
+                    {% if record.latitude and record.longitude %}
+                    <small class="text-muted"
+                      >{{ '%.4f'|format(record.latitude) }}, {{
+                      '%.4f'|format(record.longitude) }}</small
+                    >
+                    {% else %}
+                    <span class="text-muted">-</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="4" class="text-center py-5">
+                    <p class="mb-0 text-muted">Belum ada riwayat absensi.</p>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if riwayat %}
+          <div class="text-center mt-3">
+            <a href="{{ url_for('riwayat') }}" class="btn btn-sm btn-light"
+              >Lihat Semua Riwayat</a
+            >
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

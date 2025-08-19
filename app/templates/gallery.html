@@ -1,0 +1,247 @@
+{% extends 'base.html' %} {% block title %}Galeri Kegiatan{% endblock %} {%
+block content %}
+<style>
+  .gallery-card .card-img-top {
+    cursor: pointer; /* Menandakan gambar bisa diklik */
+  }
+  .gallery-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  }
+  .gallery-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+  }
+  /* Floating Action Button (FAB) */
+  .fab {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem; /* Diubah ke kanan bawah */
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  }
+  /* Fix warna teks untuk filter aktif */
+  .btn-group .btn.active {
+    color: white !important;
+  }
+</style>
+
+<div class="container-fluid">
+  <div class="text-center mb-4">
+    <h1 class="mb-1 fw-bold">Galeri Foto Kegiatan</h1>
+    <p class="text-muted">Lihat dan bagikan momen kegiatan Anda.</p>
+  </div>
+
+  <!-- PERBAIKAN: Filter diubah menjadi Dropdown -->
+  <div class="d-flex justify-content-center mb-4">
+    <div class="btn-group">
+      <a
+        href="{{ url_for('gallery', filter='all') }}"
+        class="btn btn-outline-primary {% if current_filter == 'all' %}active{% endif %}"
+        >Semua Foto</a
+      >
+      <a
+        href="{{ url_for('gallery', filter='mine') }}"
+        class="btn btn-outline-primary {% if current_filter == 'mine' %}active{% endif %}"
+        >Foto Saya</a
+      >
+
+      <div class="btn-group" role="group">
+        <button
+          type="button"
+          class="btn btn-outline-primary dropdown-toggle"
+          data-bs-toggle="dropdown"
+        >
+          Kategori
+        </button>
+        <ul class="dropdown-menu">
+          {% for category in categories %}
+          <li>
+            <a
+              class="dropdown-item {% if current_filter|string == category.id|string %}active{% endif %}"
+              href="{{ url_for('gallery', filter=category.id) }}"
+            >
+              {{ category.name }}
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+  <!-- AKHIR PERBAIKAN -->
+
+  <!-- Galeri Foto -->
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
+    {% for photo in photos %}
+    <div class="col">
+      <div class="card h-100 shadow-sm gallery-card">
+        <img
+          src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+          class="card-img-top"
+          alt="{{ photo.caption }}"
+          style="height: 200px; object-fit: cover"
+          data-bs-toggle="modal"
+          data-bs-target="#photoModal"
+          data-bs-image-url="{{ url_for('static', filename='uploads/' + photo.filename) }}"
+          data-bs-caption="{{ photo.caption or 'Foto Kegiatan' }}"
+        />
+
+        <div class="card-body">
+          <p class="card-text small">
+            {{ photo.caption or 'Tanpa keterangan' }}
+          </p>
+        </div>
+        {% if photo.uploader_user_id == session.user_id %}
+        <div
+          class="card-footer bg-white d-flex justify-content-end border-0 pt-0"
+        >
+          <a
+            href="{{ url_for('edit_gallery_photo', photo_id=photo.id) }}"
+            class="btn btn-sm btn-outline-warning me-2"
+            >Edit</a
+          >
+          <form
+            action="{{ url_for('delete_gallery_photo', photo_id=photo.id) }}"
+            method="POST"
+            onsubmit="return confirm('Anda yakin ingin menghapus foto ini?');"
+          >
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              Hapus
+            </button>
+          </form>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+      <p class="text-center text-muted mt-5">
+        Tidak ada foto untuk ditampilkan dalam kategori ini.
+      </p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Tombol Upload FAB (Floating Action Button) -->
+<button
+  class="btn btn-primary fab"
+  data-bs-toggle="modal"
+  data-bs-target="#uploadModal"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="24"
+    height="24"
+    fill="currentColor"
+    class="bi bi-plus-lg"
+    viewBox="0 0 16 16"
+  >
+    <path
+      fill-rule="evenodd"
+      d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z"
+    />
+  </svg>
+</button>
+
+<!-- Modal untuk Unggah Foto -->
+<div class="modal fade" id="uploadModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Unggah Foto Kegiatan</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <form
+          action="{{ url_for('gallery') }}"
+          method="POST"
+          enctype="multipart/form-data"
+        >
+          <div class="mb-3">
+            <label for="photo" class="form-label">Pilih File Foto</label>
+            <input class="form-control" type="file" name="photo" required />
+          </div>
+          <div class="mb-3">
+            <label for="caption" class="form-label">Keterangan (Caption)</label>
+            <textarea class="form-control" name="caption" rows="2"></textarea>
+          </div>
+          <div class="mb-3">
+            <label for="category_id" class="form-label">Pilih Kategori</label>
+            <select class="form-select" name="category_id">
+              <option value="">Tanpa Kategori</option>
+              {% for category in categories %}
+              <option value="{{ category.id }}">{{ category.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button
+              type="button"
+              class="btn btn-secondary me-2"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button type="submit" class="btn btn-primary">Unggah</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal baru untuk preview dan download foto -->
+<div class="modal fade" id="photoModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="photoModalCaption"></h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body text-center">
+        <img id="modalImage" src="" class="img-fluid" alt="Preview Foto" />
+      </div>
+      <div class="modal-footer">
+        <a id="downloadButton" href="#" class="btn btn-primary" download>
+          <i class="bi bi-download me-2"></i>Download Foto
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Script untuk modal foto preview dan download
+  const photoModal = document.getElementById("photoModal");
+  if (photoModal) {
+    photoModal.addEventListener("show.bs.modal", function (event) {
+      const triggerElement = event.relatedTarget;
+      const imageUrl = triggerElement.getAttribute("data-bs-image-url");
+      const caption = triggerElement.getAttribute("data-bs-caption");
+
+      const modalImage = photoModal.querySelector("#modalImage");
+      const modalCaption = photoModal.querySelector("#photoModalCaption");
+      const downloadButton = photoModal.querySelector("#downloadButton");
+
+      modalImage.src = imageUrl;
+      modalCaption.textContent = caption;
+      downloadButton.href = imageUrl;
+    });
+  }
+</script>
+{% endblock %}

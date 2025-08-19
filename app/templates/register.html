@@ -1,0 +1,51 @@
+{% extends 'base.html' %} {% block title %}Registrasi Akun Baru{% endblock %} {%
+block content %}
+<div class="container mt-5" style="max-width: 600px">
+  <h1 class="text-center">Buat Akun Baru</h1>
+  <p class="text-center text-muted">Isi data diri Anda untuk membuat akun.</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="card p-4 mt-3">
+    <form method="POST" action="{{ url_for('register') }}">
+      <div class="mb-3">
+        <label for="nama" class="form-label">Nama Lengkap</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nama"
+          name="nama"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input type="text" class="form-control" id="nip" name="nip" required />
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input
+          type="password"
+          class="form-control"
+          id="password"
+          name="password"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="jabatan" class="form-label">Jabatan (Opsional)</label>
+        <input type="text" class="form-control" id="jabatan" name="jabatan" />
+      </div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Daftar</button>
+      </div>
+    </form>
+  </div>
+  <div class="text-center mt-3">
+    <p>Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a></p>
+  </div>
+</div>
+{% endblock %}

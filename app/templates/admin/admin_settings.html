@@ -1,0 +1,146 @@
+{% extends 'admin/admin_base.html' %} {% block title %}Pengaturan Aplikasi{%
+endblock %} {% block content %}
+<h1 class="mb-4">Pengaturan Aplikasi</h1>
+
+<!-- PERBAIKAN: Tambahkan enctype untuk upload file -->
+<form method="POST" enctype="multipart/form-data">
+  <!-- PENAMBAHAN: Card untuk Pengaturan Logo -->
+  <div class="card mb-4">
+    <div class="card-header">
+      <h4>Pengaturan Logo Aplikasi</h4>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label>Logo Saat Ini:</label><br />
+        <img
+          src="{{ url_for('static', filename='uploads/logo/' + app_logo) }}"
+          alt="Logo Saat Ini"
+          style="
+            max-height: 50px;
+            background-color: #f8f9fa;
+            padding: 5px;
+            border-radius: 5px;
+          "
+        />
+      </div>
+      <div class="mb-3">
+        <label for="app_logo" class="form-label"
+          >Unggah Logo Baru (Opsional)</label
+        >
+        <input
+          class="form-control"
+          type="file"
+          id="app_logo"
+          name="app_logo"
+          accept="image/png, image/jpeg, image/svg+xml"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4>Konfigurasi Geofencing</h4>
+        </div>
+        <div class="card-body">
+          <div class="mb-3">
+            <label for="latitude" class="form-label">Latitude Kantor</label>
+            <input
+              type="text"
+              class="form-control"
+              id="latitude"
+              name="latitude"
+              value="{{ settings.get('office_latitude', '') }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="longitude" class="form-label">Longitude Kantor</label>
+            <input
+              type="text"
+              class="form-control"
+              id="longitude"
+              name="longitude"
+              value="{{ settings.get('office_longitude', '') }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label for="radius" class="form-label"
+              >Radius yang Diizinkan (meter)</label
+            >
+            <input
+              type="number"
+              class="form-control"
+              id="radius"
+              name="radius"
+              value="{{ settings.get('allowed_radius_meters', '50') }}"
+              required
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header">
+          <h4>Konfigurasi Jam Absensi</h4>
+        </div>
+        <div class="card-body">
+          <label class="form-label">Batas Waktu Absen Masuk</label>
+          <div class="input-group mb-3">
+            <input
+              type="time"
+              class="form-control"
+              name="awal_masuk"
+              value="{{ settings.get('batas_awal_masuk', '08:00') }}"
+            />
+            <span class="input-group-text">-</span>
+            <input
+              type="time"
+              class="form-control"
+              name="akhir_masuk"
+              value="{{ settings.get('batas_akhir_masuk', '12:00') }}"
+            />
+          </div>
+          <label class="form-label">Batas Waktu Absen Pulang</label>
+          <div class="input-group mb-3">
+            <input
+              type="time"
+              class="form-control"
+              name="awal_pulang"
+              value="{{ settings.get('batas_awal_pulang', '12:00') }}"
+            />
+            <span class="input-group-text">-</span>
+            <input
+              type="time"
+              class="form-control"
+              name="akhir_pulang"
+              value="{{ settings.get('batas_akhir_pulang', '17:00') }}"
+            />
+          </div>
+          <label class.="form-label mt-3">Batas Waktu Terlambat</label>
+          <div class="input-group">
+            <input
+              type="time"
+              class="form-control"
+              name="terlambat"
+              value="{{ settings.get('batas_waktu_terlambat', '08:30') }}"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-grid mt-4 mb-4">
+    <button type="submit" class="btn btn-primary btn-lg">
+      Simpan Semua Pengaturan
+    </button>
+  </div>
+</form>
+
+{% endblock %}

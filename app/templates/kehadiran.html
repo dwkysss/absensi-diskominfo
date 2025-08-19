@@ -1,0 +1,334 @@
+{% extends 'base.html' %} {% block title %}Halaman Kehadiran{% endblock %} {%
+block content %}
+<style>
+  .dashboard-card {
+    border: none;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    height: 100%;
+  }
+  .jam-sekarang {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: #343a40;
+  }
+  .camera-container {
+    position: relative;
+    max-width: 420px;
+    background-color: #000;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  #kamera {
+    width: 100%;
+    display: block;
+    transform: scaleX(-1); /* Cerminkan kamera */
+  }
+  .camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .btn-lg i {
+    margin-right: 0.5rem;
+  }
+  .centered-alert-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60vh;
+  }
+</style>
+
+<div class="container-fluid">
+  <h1 class="h3 mb-4 text-gray-800 text-center">Halaman Kehadiran</h1>
+
+  {% if user.face_embedding %}
+  <div class="row g-4">
+    <div class="col-lg-5 d-flex flex-column">
+      <div class="card dashboard-card">
+        <div class="card-body p-4 d-flex flex-column justify-content-between">
+          <div>
+            <h5 class="card-title mb-3">🕒 Status & Informasi</h5>
+            <div class="text-center mb-4">
+              <h2 id="jam-sekarang" class="jam-sekarang">Memuat...</h2>
+              <p id="tanggal-sekarang" class="text-muted"></p>
+            </div>
+            <div class="d-flex align-items-center mb-4 p-3 bg-light rounded">
+              <i class="bi bi-geo-alt-fill fs-4 text-primary me-3"></i>
+              <div>
+                <strong class="d-block">Lokasi Anda Saat Ini</strong>
+                <div id="lokasi-display" class="text-muted small">
+                  Mengambil lokasi...
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-auto">
+            <hr />
+            <div class="d-flex align-items-center">
+              <img
+                src="{{ url_for('static', filename='uploads/profile_pics/' + (user.foto_profil or 'default.jpeg')) }}"
+                alt="Foto Profil"
+                class="rounded-circle me-3"
+                style="width: 50px; height: 50px; object-fit: cover"
+              />
+              <div>
+                <h6 class="mb-0">{{ user.nama }}</h6>
+                <p class="text-muted small mb-0">NIP: {{ user.nip }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-7 d-flex flex-column">
+      <div class="card dashboard-card">
+        <div class="card-body p-4">
+          <h5 class="card-title mb-3">📸 Ambil Absen</h5>
+          <p class="text-center text-muted small mb-3">
+            Posisikan wajah Anda di dalam area lingkaran lalu pilih tipe
+            absensi.
+          </p>
+
+          <div class="camera-container mx-auto">
+            <video id="kamera" autoplay playsinline></video>
+            <svg class="camera-overlay" viewBox="0 0 100 100">
+              <defs>
+                <mask id="face-mask">
+                  <rect width="100" height="100" fill="white"></rect>
+                  <circle cx="50" cy="50" r="38" fill="black"></circle>
+                </mask>
+              </defs>
+              <rect
+                width="100"
+                height="100"
+                fill="rgba(0,0,0,0.6)"
+                mask="url(#face-mask)"
+              ></rect>
+              <circle
+                cx="50"
+                cy="50"
+                r="38"
+                fill="none"
+                stroke="white"
+                stroke-width="0.5"
+                stroke-dasharray="2 2"
+              ></circle>
+            </svg>
+          </div>
+
+          <div class="mt-4">
+            <label for="keterangan" class="form-label"
+              >📝 Keterangan (Opsional)</label
+            >
+            <textarea
+              class="form-control"
+              id="keterangan"
+              rows="2"
+              placeholder="Contoh: Hadir WFH sesuai jadwal"
+            ></textarea>
+          </div>
+
+          <div class="row g-3 mt-3">
+            <div class="col d-grid">
+              <button
+                id="btn-masuk"
+                class="btn btn-success btn-lg"
+                {%
+                if
+                absen_masuk
+                %}disabled{%
+                endif
+                %}
+              >
+                <i class="bi bi-box-arrow-in-right"></i>Absen Masuk
+              </button>
+            </div>
+            <div class="col d-grid">
+              <button
+                id="btn-pulang"
+                class="btn btn-danger btn-lg"
+                {%
+                if
+                not
+                absen_masuk
+                or
+                absen_pulang
+                %}disabled{%
+                endif
+                %}
+              >
+                <i class="bi bi-box-arrow-left"></i>Absen Pulang
+              </button>
+            </div>
+          </div>
+          <div
+            id="pesan"
+            class="alert mt-3"
+            role="alert"
+            style="display: none"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="centered-alert-container">
+    <div class="text-center">
+      <div class="card dashboard-card shadow-lg">
+        <div class="card-body p-5">
+          <i
+            class="bi bi-exclamation-triangle-fill text-warning display-3 mb-3"
+          ></i>
+          <h4 class="mb-2">Pendaftaran Wajah Dibutuhkan</h4>
+          <p class="text-muted">
+            Anda harus mendaftarkan data wajah Anda terlebih dahulu<br />sebelum
+            dapat melakukan absensi.
+          </p>
+          <a href="{{ url_for('setup_wajah') }}" class="btn btn-primary mt-3">
+            <i class="bi bi-person-bounding-box me-2"></i>Daftarkan Wajah
+            Sekarang
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<canvas id="canvas" style="display: none"></canvas>
+
+<script>
+  if (document.getElementById("kamera")) {
+    const video = document.getElementById("kamera");
+    const canvas = document.getElementById("canvas");
+    const pesanDiv = document.getElementById("pesan");
+    const userId = {{ user.id }};
+    const jamDiv = document.getElementById('jam-sekarang');
+    const tanggalDiv = document.getElementById('tanggal-sekarang');
+    const lokasiDiv = document.getElementById('lokasi-display');
+    const btnMasuk = document.getElementById("btn-masuk");
+    const btnPulang = document.getElementById("btn-pulang");
+
+    const isMasukDisabled = btnMasuk.disabled;
+    const isPulangDisabled = btnPulang.disabled;
+
+    function updateClock() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        jamDiv.textContent = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit'});
+        tanggalDiv.textContent = now.toLocaleDateString('id-ID', options);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // --- PERBAIKAN FUNGSI LOKASI ---
+    function updateLocation() {
+        if (!navigator.geolocation) {
+            lokasiDiv.textContent = 'Geolocation tidak didukung.';
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            async (position) => {
+                const { latitude, longitude } = position.coords;
+                // Tampilkan koordinat dulu
+                lokasiDiv.innerHTML = `Lat: ${latitude.toFixed(5)}, Lon: ${longitude.toFixed(5)}`;
+
+                // Panggil API untuk mendapatkan nama alamat
+                try {
+                    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+                    const data = await response.json();
+                    if (data && data.display_name) {
+                        lokasiDiv.textContent = data.display_name;
+                    } else {
+                        lokasiDiv.textContent = 'Alamat tidak ditemukan.';
+                    }
+                } catch (error) {
+                    console.error("Error fetching address: ", error);
+                    lokasiDiv.textContent = 'Gagal mengambil nama lokasi.';
+                }
+            },
+            () => {
+                lokasiDiv.textContent = 'Gagal mengambil lokasi. Izin diperlukan.';
+            }
+        );
+    }
+    updateLocation();
+    // --- AKHIR PERBAIKAN ---
+
+    navigator.mediaDevices
+      .getUserMedia({ video: true })
+      .then((stream) => {
+        video.srcObject = stream;
+      })
+      .catch((err) => {
+        tampilkanPesan(`Error akses kamera: ${err}`, "danger");
+      });
+
+    function tampilkanPesan(teks, tipe) {
+      pesanDiv.textContent = teks;
+      pesanDiv.className = `alert alert-${tipe}`;
+      pesanDiv.style.display = "block";
+    }
+
+    async function absen(tipeAbsen) {
+      tampilkanPesan("Memproses absensi, harap tunggu...", "info");
+      btnMasuk.disabled = true;
+      btnPulang.disabled = true;
+      try {
+        const position = await new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(resolve, reject, {
+              timeout: 10000,
+            });
+        });
+        const { latitude, longitude } = position.coords;
+        const keterangan = document.getElementById('keterangan').value;
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        context.translate(canvas.width, 0);
+        context.scale(-1, 1);
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const imageData = canvas.toDataURL("image/jpeg");
+
+        const response = await fetch("{{ url_for('absen') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: 'include',
+          body: JSON.stringify({
+            user_id: userId,
+            tipe_absen: tipeAbsen,
+            image_data: imageData,
+            latitude: latitude,
+            longitude: longitude,
+            keterangan: keterangan,
+          }),
+        });
+
+        const result = await response.json();
+        tampilkanPesan(result.message, result.success ? "success" : "danger");
+        if (result.success) {
+            setTimeout(() => window.location.href = "{{ url_for('dashboard') }}", 2000);
+        } else {
+            btnMasuk.disabled = isMasukDisabled;
+            btnPulang.disabled = isPulangDisabled;
+        }
+
+      } catch (error) {
+        tampilkanPesan(`Error: ${error.message || "Gagal terhubung ke server."}`, "danger");
+        btnMasuk.disabled = isMasukDisabled;
+        btnPulang.disabled = isPulangDisabled;
+      }
+    }
+
+    btnMasuk.addEventListener("click", () => absen("masuk"));
+    btnPulang.addEventListener("click", () => absen("pulang"));
+  }
+</script>
+{% endblock %}

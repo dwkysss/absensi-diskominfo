@@ -1,0 +1,56 @@
+{% extends 'admin/admin_base.html' %} {% block title %}Tambah Pengguna Baru{%
+endblock %} {% block content %}
+<div class="container" style="max-width: 600px">
+  <h1 class="text-center">Tambah Pengguna Baru</h1>
+  <p class="text-center text-muted">
+    Buat akun baru untuk pegawai. Pegawai harus melengkapi data wajah setelah
+    login pertama.
+  </p>
+
+  <div class="card p-4 mt-3">
+    <form method="POST" action="{{ url_for('admin_add_user') }}">
+      <div class="mb-3">
+        <label for="nama" class="form-label">Nama Lengkap</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nama"
+          name="nama"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input type="text" class="form-control" id="nip" name="nip" required />
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Password Awal</label>
+        <input
+          type="password"
+          class="form-control"
+          id="password"
+          name="password"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="jabatan" class="form-label">Jabatan</label>
+        <input type="text" class="form-control" id="jabatan" name="jabatan" />
+      </div>
+      <div class="mb-3">
+        <label for="role" class="form-label">Peran (Role)</label>
+        <select class="form-select" id="role" name="role">
+          <option value="user" selected>User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary"
+          >Batal</a
+        >
+        <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

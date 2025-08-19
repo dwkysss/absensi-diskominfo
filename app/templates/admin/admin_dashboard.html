@@ -1,0 +1,233 @@
+{% extends 'admin/admin_base.html' %} {% block title %}Admin Dashboard{%
+endblock %} {% block content %}
+<h1 class="mb-4">Admin Dashboard</h1>
+
+<!-- 1. Ringkasan Statistik -->
+<div class="row">
+  <div class="col-md-3 mb-4">
+    <div class="card text-white bg-primary h-100">
+      <div class="card-body">
+        <h5 class="card-title">👤 Jumlah Pegawai</h5>
+        <h2 class="card-text">{{ statistik.total_pegawai }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card text-white bg-success h-100">
+      <div class="card-body">
+        <h5 class="card-title">✅ Hadir Hari Ini</h5>
+        <h2 class="card-text">{{ statistik.hadir_hari_ini }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card text-white bg-danger h-100">
+      <div class="card-body">
+        <h5 class="card-title">❌ Tidak Hadir Hari Ini</h5>
+        <h2 class="card-text">{{ statistik.tidak_hadir_hari_ini }}</h2>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card text-white bg-warning h-100">
+      <div class="card-body">
+        <h5 class="card-title">🕒 Terlambat Hari Ini</h5>
+        <h2 class="card-text">{{ statistik.terlambat_hari_ini }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. Tabel Kehadiran Hari Ini -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h4>Tabel Kehadiran Hari Ini ({{ now.strftime('%d %B %Y') }})</h4>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>Jam Masuk</th>
+            <th>Jam Pulang</th>
+            <th>Status</th>
+            <th>Foto</th>
+            <!-- KOLOM BARU -->
+          </tr>
+        </thead>
+        <tbody>
+          {% for data in detail_kehadiran %}
+          <tr>
+            <td>{{ data.user.nama }}</td>
+            <td>
+              {{ data.jam_masuk.timestamp.strftime('%H:%M:%S') if data.jam_masuk
+              else '-' }}
+            </td>
+            <td>
+              {{ data.jam_pulang.timestamp.strftime('%H:%M:%S') if
+              data.jam_pulang else '-' }}
+            </td>
+            <td>
+              {% if data.status == 'Hadir' %}
+              <span class="badge bg-success">Hadir</span>
+              {% elif data.status == 'Sudah Pulang' %}
+              <span class="badge bg-secondary">Sudah Pulang</span>
+              {% else %}
+              <span class="badge bg-danger">Belum Absen</span>
+              {% endif %}
+            </td>
+            <!-- KONTEN KOLOM BARU -->
+            <td>
+              {% if data.jam_masuk %}
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#imageModal"
+                data-bs-image="{{ url_for('static', filename='uploads/' + data.jam_masuk.foto_absen) }}"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-camera"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"
+                  />
+                  <path
+                    d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0-1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+                  />
+                </svg>
+              </button>
+              {% endif %} {% if data.jam_pulang %}
+              <button
+                class="btn btn-outline-secondary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#imageModal"
+                data-bs-image="{{ url_for('static', filename='uploads/' + data.jam_pulang.foto_absen) }}"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  fill="currentColor"
+                  class="bi bi-camera"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"
+                  />
+                  <path
+                    d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0-1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
+                  />
+                </svg>
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Tabel Manajemen Pengguna (Tetap Ada) -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h4>Manajemen Pengguna</h4>
+    <a href="{{ url_for('admin_add_user') }}" class="btn btn-success"
+      >Tambah Pengguna Baru</a
+    >
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>NIP</th>
+            <th>Nama</th>
+            <th>Role</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.nip }}</td>
+            <td>{{ user.nama }}</td>
+            <td><span class="badge bg-secondary">{{ user.role }}</span></td>
+            <td>
+              <a
+                href="{{ url_for('admin_edit_user', user_id=user.id) }}"
+                class="btn btn-sm btn-warning"
+                >Edit</a
+              >
+              <form
+                action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                method="POST"
+                style="display: inline"
+                onsubmit="return confirm('Anda yakin ingin menghapus pengguna ini?');"
+              >
+                <button type="submit" class="btn btn-sm btn-danger">
+                  Hapus
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal untuk preview gambar -->
+<div
+  class="modal fade"
+  id="imageModal"
+  tabindex="-1"
+  aria-labelledby="imageModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="imageModalLabel">Foto Absen</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div class="modal-body text-center">
+        <img
+          id="modalImage"
+          src=""
+          class="img-fluid"
+          alt="Preview Foto Absen"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Script untuk menampilkan gambar di modal
+  const imageModal = document.getElementById("imageModal");
+  if (imageModal) {
+    imageModal.addEventListener("show.bs.modal", function (event) {
+      const button = event.relatedTarget;
+      const imageUrl = button.getAttribute("data-bs-image");
+      const modalImage = imageModal.querySelector("#modalImage");
+      modalImage.src = imageUrl;
+    });
+  }
+</script>
+{% endblock %}

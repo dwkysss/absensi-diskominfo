@@ -1,0 +1,61 @@
+{% extends 'base.html' %} {% block title %}Registrasi{% endblock %} {% block
+content %}
+<div class="container mt-5" style="max-width: 600px">
+  <h1 class="text-center">Buat Akun Baru</h1>
+  <p class="text-center text-muted">
+    Unggah beberapa foto wajah Anda yang jelas untuk verifikasi.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="card p-4 mt-3">
+    <form
+      action="{{ url_for('register_awal') }}"
+      method="POST"
+      enctype="multipart/form-data"
+    >
+      <div class="mb-3">
+        <label for="nama" class="form-label">Nama Lengkap</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nama"
+          name="nama"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input type="text" class="form-control" id="nip" name="nip" required />
+      </div>
+      <div class="mb-3">
+        <label for="jabatan" class="form-label">Jabatan</label>
+        <input type="text" class="form-control" id="jabatan" name="jabatan" />
+      </div>
+      <div class="mb-3">
+        <label for="photos" class="form-label"
+          >Foto Wajah (Bisa pilih beberapa file)</label
+        >
+        <input
+          class="form-control"
+          type="file"
+          id="photos"
+          name="photos"
+          multiple
+          required
+          accept="image/jpeg, image/png"
+        />
+      </div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Daftar</button>
+      </div>
+    </form>
+  </div>
+  <div class="text-center mt-3">
+    <p>Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a></p>
+  </div>
+</div>
+{% endblock %}

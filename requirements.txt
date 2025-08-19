@@ -1,0 +1,14 @@
+Flask
+Flask-Admin
+Flask-SQLAlchemy
+flask-cors
+gunicorn
+deepface
+geopy
+google-cloud-storage
+google-cloud-error-reporting
+openpyxl
+PyMySQL
+scipy
+tf-keras
+WTForms

@@ -1,0 +1,254 @@
+{% extends 'base.html' %} {% block title %}Setup Wajah{% endblock %} {% block
+content %}
+<style>
+  /* PENAMBAHAN: Wrapper untuk kamera dan overlay */
+  .camera-container {
+    position: relative;
+    max-width: 500px; /* Sesuaikan jika perlu */
+    margin: auto;
+  }
+
+  #kamera {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    transform: scaleX(-1); /* Cerminkan tampilan kamera */
+  }
+
+  /* PENAMBAHAN: Styling untuk overlay */
+  .camera-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* Agar tidak menghalangi video */
+  }
+
+  .foto-preview-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 1rem;
+  }
+  .foto-preview-item {
+    position: relative;
+  }
+  .foto-preview-item img {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .foto-preview-item .btn-hapus {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    line-height: 1;
+  }
+</style>
+
+<div class="container mt-5" style="max-width: 600px">
+  <h1 class="text-center">Lengkapi Pendaftaran Wajah</h1>
+  <p class="text-center text-muted">
+    Ambil atau unggah beberapa foto wajah yang jelas dari berbagai sudut.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %} {% if
+  messages %} {% for category, message in messages %}
+  <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
+  {% endfor %} {% endif %} {% endwith %}
+
+  <div class="card p-4 mt-3">
+    <!-- Opsi Kamera -->
+    <div class="mb-3">
+      <!-- PENAMBAHAN: Wrapper div untuk kamera -->
+      <div class="camera-container">
+        <video id="kamera" autoplay playsinline></video>
+        <svg class="camera-overlay" viewBox="0 0 100 100">
+          <defs>
+            <mask id="face-mask">
+              <rect width="100" height="97.5" fill="white"></rect>
+              <circle cx="50" cy="50" r="38" fill="black"></circle>
+            </mask>
+          </defs>
+          <rect
+            width="100"
+            height="100"
+            fill="rgba(0,0,0,0.6)"
+            mask="url(#face-mask)"
+          ></rect>
+          <circle
+            cx="50"
+            cy="50"
+            r="38"
+            fill="none"
+            stroke="white"
+            stroke-width="0.5"
+            stroke-dasharray="2 2"
+          ></circle>
+        </svg>
+      </div>
+      <div class="d-grid mt-2">
+        <button
+          type="button"
+          id="tombol-ambil-foto"
+          class="btn btn-outline-secondary"
+        >
+          Ambil Foto dari Kamera
+        </button>
+      </div>
+    </div>
+
+    <p class="text-center my-2">atau</p>
+
+    <!-- Opsi Upload File -->
+    <div class="mb-3">
+      <label for="upload-foto" class="form-label"
+        >Unggah Foto dari Perangkat</label
+      >
+      <input
+        class="form-control"
+        type="file"
+        id="upload-foto"
+        multiple
+        accept="image/jpeg, image/png"
+      />
+    </div>
+
+    <!-- Galeri Foto yang Diambil -->
+    <div class="mb-3">
+      <label class="form-label">Foto Terpilih (minimal 1):</label>
+      <div
+        id="galeri-foto"
+        class="foto-preview-container bg-light p-2 rounded border"
+        style="min-height: 100px"
+      >
+        <!-- Thumbnail akan muncul di sini -->
+      </div>
+    </div>
+
+    <!-- Form untuk submit -->
+    <form
+      id="form-setup-wajah"
+      method="POST"
+      action="{{ url_for('setup_wajah') }}"
+      enctype="multipart/form-data"
+    >
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Simpan Data Wajah</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<canvas id="canvas" style="display: none"></canvas>
+
+<script>
+  const video = document.getElementById("kamera");
+  const canvas = document.getElementById("canvas");
+  const tombolAmbilFoto = document.getElementById("tombol-ambil-foto");
+  const galeriFoto = document.getElementById("galeri-foto");
+  const formSetupWajah = document.getElementById("form-setup-wajah");
+  const uploadInput = document.getElementById("upload-foto");
+
+  let capturedImages = []; // Array untuk menyimpan file gambar dari kedua sumber
+
+  // 1. Inisialisasi Kamera
+  navigator.mediaDevices
+    .getUserMedia({ video: true })
+    .then((stream) => {
+      video.srcObject = stream;
+    })
+    .catch((err) => {
+      alert(`Error akses kamera: ${err}`);
+    });
+
+  // 2. Fungsi untuk mengambil foto dari kamera
+  tombolAmbilFoto.addEventListener("click", () => {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const context = canvas.getContext("2d");
+    context.translate(canvas.width, 0);
+    context.scale(-1, 1);
+    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    canvas.toBlob((blob) => {
+      const file = new File([blob], `capture_${Date.now()}.jpg`, {
+        type: "image/jpeg",
+      });
+      capturedImages.push(file);
+      tampilkanThumbnail(file);
+    }, "image/jpeg");
+  });
+
+  // 3. Fungsi untuk menangani file yang diunggah
+  uploadInput.addEventListener("change", (e) => {
+    for (const file of e.target.files) {
+      capturedImages.push(file);
+      tampilkanThumbnail(file);
+    }
+  });
+
+  // 4. Fungsi untuk menampilkan thumbnail
+  function tampilkanThumbnail(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "foto-preview-item";
+
+      const img = document.createElement("img");
+      img.src = e.target.result;
+
+      const hapusBtn = document.createElement("button");
+      hapusBtn.type = "button";
+      hapusBtn.className = "btn btn-danger btn-sm rounded-circle btn-hapus";
+      hapusBtn.innerHTML = "&times;";
+      hapusBtn.onclick = () => {
+        capturedImages = capturedImages.filter((f) => f !== file);
+        wrapper.remove();
+      };
+
+      wrapper.appendChild(img);
+      wrapper.appendChild(hapusBtn);
+      galeriFoto.appendChild(wrapper);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // 5. Proses saat form disubmit
+  formSetupWajah.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    if (capturedImages.length === 0) {
+      alert("Harap ambil atau unggah minimal satu foto.");
+      return;
+    }
+
+    const formData = new FormData();
+    capturedImages.forEach((file) => {
+      formData.append("photos", file);
+    });
+
+    fetch("{{ url_for('setup_wajah') }}", {
+      method: "POST",
+      body: formData,
+      credentials: "include", // Tambahkan ini untuk mengirim cookie sesi
+    })
+      .then((response) => {
+        if (response.redirected) {
+          window.location.href = response.url;
+        } else {
+          window.location.reload();
+        }
+      })
+      .catch((error) => {
+        console.error("Error:", error);
+        alert("Terjadi kesalahan saat mengirim data.");
+      });
+  });
+</script>
+{% endblock %}

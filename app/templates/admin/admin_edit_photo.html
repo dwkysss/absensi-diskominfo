@@ -1,0 +1,39 @@
+{% extends 'admin/admin_base.html' %}
+
+{% block title %}Edit Foto Kegiatan{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Edit Foto Kegiatan</h1>
+<div class="row">
+    <div class="col-md-4">
+        <img src="{{ url_for('static', filename='uploads/' + photo.filename) }}" class="img-fluid rounded shadow-sm" alt="Preview">
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="caption" class="form-label">Keterangan (Caption)</label>
+                        <textarea class="form-control" id="caption" name="caption" rows="3">{{ photo.caption or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="category_id" class="form-label">Pilih Kategori</label>
+                        <select class="form-select" id="category_id" name="category_id">
+                            <option value="">Tanpa Kategori</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if photo.category_id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <a href="{{ url_for('admin_manage_photos') }}" class="btn btn-secondary me-2">Batal</a>
+                        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
