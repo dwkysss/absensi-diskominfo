@@ -1,16 +1,63 @@
 {% extends 'base.html' %} {% block title %}Registrasi Akun Baru{% endblock %} {%
-block content %}
-<div class="container mt-5" style="max-width: 600px">
-  <h1 class="text-center">Buat Akun Baru</h1>
-  <p class="text-center text-muted">Isi data diri Anda untuk membuat akun.</p>
+block head %} {{ super() }}
+<style>
+  body {
+    /* 1. Set Background */
+    background: url("{{ url_for('static', filename='uploads_local/logos/background-login.jpg') }}")
+      no-repeat center center fixed;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+    background-size: cover;
+  }
 
+  .login-card {
+    /* 2. Efek "Glassmorphism" */
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    border: none;
+  }
+
+  .btn-gradient-kominfo {
+    /* 3. Style Tombol Gradien */
+    color: white;
+    border: none;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 200% auto;
+    transition: background-position 0.3s ease;
+  }
+
+  .btn-gradient-kominfo:hover {
+    background-position: right center;
+    color: white;
+  }
+
+  /* ======================================
+     == STYLE BARU UNTUK IKON MATA ==
+     ======================================
+  */
+  .toggle-password-icon {
+    cursor: pointer;
+    background-color: #fff;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container mt-5" style="max-width: 600px">
   {% with messages = get_flashed_messages(with_categories=true) %} {% if
   messages %} {% for category, message in messages %}
   <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
   {% endfor %} {% endif %} {% endwith %}
 
-  <div class="card p-4 mt-3">
-    <form method="POST" action="{{ url_for('register') }}">
+  <div class="card login-card p-4 mt-3">
+    <h1 class="text-center">Buat Akun Baru</h1>
+    <p class="text-center text-muted mb-4">
+      Isi data diri Anda untuk membuat akun.
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
       <div class="mb-3">
         <label for="nama" class="form-label">Nama Lengkap</label>
         <input
@@ -25,27 +72,104 @@ block content %}
         <label for="nip" class="form-label">NIP</label>
         <input type="text" class="form-control" id="nip" name="nip" required />
       </div>
+
       <div class="mb-3">
         <label for="password" class="form-label">Password</label>
-        <input
-          type="password"
-          class="form-control"
-          id="password"
-          name="password"
-          required
-        />
+        <div class="input-group">
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            required
+          />
+          <span
+            class="input-group-text toggle-password-icon"
+            id="togglePassword"
+          >
+            <i class="bi bi-eye-fill" id="eye-icon"></i>
+          </span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="confirm_password" class="form-label"
+          >Konfirmasi Password</label
+        >
+        <div class="input-group">
+          <input
+            type="password"
+            class="form-control"
+            id="confirm_password"
+            name="confirm_password"
+            required
+          />
+          <span
+            class="input-group-text toggle-password-icon"
+            id="toggleConfirmPassword"
+          >
+            <i class="bi bi-eye-fill" id="confirm-eye-icon"></i>
+          </span>
+        </div>
       </div>
       <div class="mb-3">
         <label for="jabatan" class="form-label">Jabatan (Opsional)</label>
         <input type="text" class="form-control" id="jabatan" name="jabatan" />
       </div>
       <div class="d-grid">
-        <button type="submit" class="btn btn-primary">Daftar</button>
+        <button type="submit" class="btn btn-gradient-kominfo">Daftar</button>
       </div>
     </form>
-  </div>
-  <div class="text-center mt-3">
-    <p>Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a></p>
+
+    <div class="text-center mt-3">
+      <p>
+        Sudah punya akun?
+        <a href="{{ url_for('auth.login') }}">Login di sini</a>
+      </p>
+    </div>
   </div>
 </div>
+
+<script>
+  // --- Script untuk Password Field ---
+  const togglePassword = document.getElementById("togglePassword");
+  const password = document.getElementById("password");
+  const eyeIcon = document.getElementById("eye-icon");
+
+  togglePassword.addEventListener("click", function (e) {
+    const type =
+      password.getAttribute("type") === "password" ? "text" : "password";
+    password.setAttribute("type", type);
+
+    if (type === "password") {
+      eyeIcon.classList.remove("bi-eye-slash-fill");
+      eyeIcon.classList.add("bi-eye-fill");
+    } else {
+      eyeIcon.classList.remove("bi-eye-fill");
+      eyeIcon.classList.add("bi-eye-slash-fill");
+    }
+  });
+
+  // --- Script for Confirm Password Field ---
+  const toggleConfirmPassword = document.getElementById(
+    "toggleConfirmPassword",
+  );
+  const confirmPassword = document.getElementById("confirm_password");
+  const confirmEyeIcon = document.getElementById("confirm-eye-icon");
+
+  toggleConfirmPassword.addEventListener("click", function (e) {
+    const type =
+      confirmPassword.getAttribute("type") === "password" ? "text" : "password";
+    confirmPassword.setAttribute("type", type);
+
+    if (type === "password") {
+      confirmEyeIcon.classList.remove("bi-eye-slash-fill");
+      confirmEyeIcon.classList.add("bi-eye-fill");
+    } else {
+      confirmEyeIcon.classList.remove("bi-eye-fill");
+      confirmEyeIcon.classList.add("bi-eye-slash-fill");
+    }
+  });
+</script>
+
 {% endblock %}

@@ -1,14 +1,46 @@
 {% extends 'admin/admin_base.html' %} {% block title %}Tambah Pengguna Baru{%
 endblock %} {% block content %}
-<div class="container" style="max-width: 600px">
-  <h1 class="text-center">Tambah Pengguna Baru</h1>
-  <p class="text-center text-muted">
-    Buat akun baru untuk pegawai. Pegawai harus melengkapi data wajah setelah
-    login pertama.
-  </p>
+<style>
+  body {
+    /* 1. Set Background */
+    background: url("{{ url_for('static', filename='uploads_local/logos/background-login.jpg') }}")
+      no-repeat center center fixed;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+    background-size: cover;
+  }
 
-  <div class="card p-4 mt-3">
-    <form method="POST" action="{{ url_for('admin_add_user') }}">
+  .login-card {
+    /* 2. Efek "Glassmorphism" */
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    border: none;
+  }
+
+  .btn-gradient-kominfo {
+    /* 3. Style Tombol Gradien */
+    color: white;
+    border: none;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 200% auto;
+    transition: background-position 0.3s ease;
+  }
+
+  .btn-gradient-kominfo:hover {
+    background-position: right center;
+    color: white;
+  }
+</style>
+<div class="container" style="max-width: 600px">
+  <div class="card login-card p-4 mt-3">
+    <h1 class="text-center">Tambah Pengguna Baru</h1>
+    <p class="text-center text-muted mb-4">Buat akun baru untuk pegawai.</p>
+
+    <form method="POST" action="{{ url_for('admin.add_user') }}">
       <div class="mb-3">
         <label for="nama" class="form-label">Nama Lengkap</label>
         <input
@@ -45,10 +77,12 @@ endblock %} {% block content %}
         </select>
       </div>
       <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary"
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"
           >Batal</a
         >
-        <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
+        <button type="submit" class="btn btn-gradient-kominfo">
+          Simpan Pengguna
+        </button>
       </div>
     </form>
   </div>

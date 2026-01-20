@@ -1,17 +1,84 @@
-{% extends 'base.html' %} {% block title %}Dashboard{% endblock %} {% block
-content %}
+{% extends 'base.html' %} {% block title %}Dashboard{% endblock %} {% block head
+%} {{ super() }}
 <style>
+  /* ... (CSS Anda tidak berubah) ... */
+  .btn-gradient-kominfo {
+    color: white;
+    border: none;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 200% auto;
+    transition: background-position 0.3s ease;
+    padding: 0.75rem 1.5rem;
+    font-weight: 600;
+  }
+  .btn-gradient-kominfo:hover {
+    background-position: right center;
+    color: white;
+  }
+  .btn-outline-kominfo {
+    color: #007bff;
+    border-color: #007bff;
+    font-weight: 500;
+  }
+  .btn-outline-kominfo:hover {
+    color: white;
+    border-color: #007bff;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 100% auto;
+  }
   .dashboard-card {
     border: none;
-    border-radius: 0.75rem; /* Rounded corners */
+    border-radius: 1rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+    overflow: hidden;
+  }
+  .hero-card {
+    background-color: #f8f9fa;
+  }
+  .profile-avatar {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid white;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  }
+  .stat-card {
+    border: none;
+    border-radius: 0.75rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     transition: all 0.2s ease-in-out;
+    background-color: #fff;
   }
-  .dashboard-card:hover {
+  .stat-card:hover {
     transform: translateY(-3px);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
   }
-  .table-borderless thead th {
+  .stat-card .icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+  .icon-masuk {
+    background-color: #e0f8f0;
+    color: #198754;
+  }
+  .icon-pulang {
+    background-color: #fdeeee;
+    color: #dc3545;
+  }
+  .icon-durasi {
+    background-color: #e6f0ff;
+    color: #0d6efd;
+  }
+  .table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+  .table thead th {
     border-bottom: 2px solid #e9ecef;
     font-weight: 600;
     color: #495057;
@@ -19,170 +86,256 @@ content %}
     font-size: 0.8rem;
     letter-spacing: 0.5px;
   }
-  /* Kelas avatar tidak lagi dibutuhkan untuk gambar, tapi kita simpan jika ada ikon lain */
-  .avatar {
-    width: 50px;
-    height: 50px;
-    background-color: #e9ecef;
-    color: #495057;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    font-size: 1.5rem;
-    font-weight: 600;
-  }
-  .summary-list .list-group-item {
-    border: none;
-    padding-left: 0;
-    padding-right: 0;
-  }
 </style>
+{% endblock %} {% block content %}
 
-  <div class="row">
-    <div class="col-lg-4">
-      <div class="card dashboard-card mb-4">
-        <div class="card-body p-4">
-          <div class="d-flex align-items-center mb-3">
-            
-            <!-- PERBAIKAN DI SINI: Mengganti ikon dengan foto profil -->
-            <img
-              src="{{ url_for('static', filename='uploads/profile_pics/' + (user.foto_profil or 'default.jpeg')) }}"
-              alt="Foto Profil"
-              class="rounded-circle me-3"
-              style="width: 50px; height: 50px; object-fit: cover"
-            />
-            
-            <div>
-              <h5 class="card-title mb-0">{{ user.nama }}</h5>
-              <p class="card-text text-muted mb-0">NIP: {{ user.nip }}</p>
-            </div>
-          </div>
-          <p class="card-text">
-            <strong>Jabatan:</strong> {{ user.jabatan or 'Belum diisi' }}
-          </p>
-          <a
-            href="{{ url_for('profil') }}"
-            class="btn btn-outline-primary mt-2"
-          >
-            Lihat Profil <i class="bi bi-arrow-right-short"></i>
-          </a>
-        </div>
+<div
+  class="card dashboard-card hero-card mb-4"
+  data-step="5"
+  data-intro="Ini adalah dashboard utama Anda. Di sini Anda bisa melihat sapaan dan info profil singkat."
+>
+  <div class="card-body p-4 p-md-5">
+    <div class="row align-items-center">
+      <div class="col-auto">
+        <img
+          src="{{ url_for('static', filename=user.foto_profil) }}"
+          alt="Foto Profil"
+          class="profile-avatar"
+        />
       </div>
-
-      <div class="card dashboard-card mb-4">
-        <div class="card-body p-4">
-          <h5 class="card-title mb-1">Ringkasan Hari Ini</h5>
-          <p class="text-muted small mb-3">
-            {{ now.strftime('%A, %d %B %Y') }}
-          </p>
-
-          {% set status_class = 'bg-secondary' %} {% if 'masuk' in
-          ringkasan.status|lower %} {% set status_class = 'bg-success' %} {%
-          elif 'terlambat' in ringkasan.status|lower %} {% set status_class =
-          'bg-warning' %} {% elif 'selesai' in ringkasan.status|lower %} {% set
-          status_class = 'bg-info' %} {% else %} {% set
-          status_class = 'bg-danger' %} {% endif %}
-
-          <div class="d-flex justify-content-between align-items-center mb-3">
-            <span>Status Kehadiran</span>
-            <span class="badge rounded-pill {{ status_class }}"
-              >{{ ringkasan.status }}</span
-            >
-          </div>
-
-          <ul class="list-group list-group-flush summary-list">
-            <li class="list-group-item d-flex justify-content-between">
-              <span
-                ><i class="bi bi-box-arrow-in-right text-success me-2"></i>Jam
-                Masuk</span
-              >
-              <strong
-                >{{ ringkasan.jam_masuk.strftime('%H:%M:%S') if
-                ringkasan.jam_masuk else '-' }}</strong
-              >
-            </li>
-            <li class="list-group-item d-flex justify-content-between">
-              <span
-                ><i class="bi bi-box-arrow-left text-danger me-2"></i>Jam
-                Pulang</span
-              >
-              <strong
-                >{{ ringkasan.jam_pulang.strftime('%H:%M:%S') if
-                ringkasan.jam_pulang else '-' }}</strong
-              >
-            </li>
-            <li class="list-group-item d-flex justify-content-between">
-              <span
-                ><i class="bi bi-hourglass-split text-primary me-2"></i>Durasi
-                Kerja</span
-              >
-              <strong>{{ ringkasan.durasi or '-' }}</strong>
-            </li>
-          </ul>
-        </div>
+      <div class="col">
+        <h2 class="h4 fw-bold mb-0">Selamat Datang, {{ user.nama }}!</h2>
+        <p class="text-muted mb-0">
+          NIP: {{ user.nip }} | Jabatan: {{ user.jabatan or 'Belum diisi' }}
+        </p>
       </div>
-    </div>
-
-    <div class="col-lg-8">
-      <div class="card dashboard-card">
-        <div class="card-body p-4">
-          <h5 class="card-title mb-3">⏱️ Riwayat Absensi Terbaru</h5>
-          <div class="table-responsive">
-            <table class="table table-borderless table-hover">
-              <thead>
-                <tr>
-                  <th>Tanggal</th>
-                  <th>Tipe Absen</th>
-                  <th>Jam</th>
-                  <th>Lokasi (Lat, Lon)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for record in riwayat %}
-                <tr>
-                  <td>{{ record.timestamp.strftime('%d %b %Y') }}</td>
-                  <td>
-                    {% if record.tipe_absen == 'masuk' %}
-                    <span class="badge bg-light text-success">Masuk</span>
-                    {% elif record.tipe_absen == 'pulang' %}
-                    <span class="badge bg-light text-danger">Pulang</span>
-                    {% else %}
-                    <span class="badge bg-light text-info text-capitalize">{{ record.tipe_absen }}</span>
-                    {% endif %}
-                  </td>
-                  <td>{{ record.timestamp.strftime('%H:%M:%S') }}</td>
-                  <td>
-                    {% if record.latitude and record.longitude %}
-                    <small class="text-muted"
-                      >{{ '%.4f'|format(record.latitude) }}, {{
-                      '%.4f'|format(record.longitude) }}</small
-                    >
-                    {% else %}
-                    <span class="text-muted">-</span>
-                    {% endif %}
-                  </td>
-                </tr>
-                {% else %}
-                <tr>
-                  <td colspan="4" class="text-center py-5">
-                    <p class="mb-0 text-muted">Belum ada riwayat absensi.</p>
-                  </td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-          {% if riwayat %}
-          <div class="text-center mt-3">
-            <a href="{{ url_for('riwayat') }}" class="btn btn-sm btn-light"
-              >Lihat Semua Riwayat</a
-            >
-          </div>
-          {% endif %}
-        </div>
+      <div class="col-12 col-md-auto mt-3 mt-md-0">
+        <a
+          href="{{ url_for('user.profil') }}"
+          class="btn btn-outline-kominfo"
+          data-step="6"
+          data-intro="Klik di sini untuk mengatur profil Anda, mengganti password, atau mendaftarkan data wajah Anda untuk pertama kali."
+        >
+          <i class="bi bi-person-vcard me-2"></i>
+          Lihat Profil Saya
+        </a>
       </div>
     </div>
   </div>
 </div>
+
+<div class="card dashboard-card mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="card-title fw-bold mb-0">Ringkasan Hari Ini</h5>
+        <p class="text-muted small mb-0">{{ now.strftime('%A, %d %B %Y') }}</p>
+      </div>
+      <div>
+        {% set status_class = 'bg-secondary' %} {% if 'masuk' in
+        ringkasan.status|lower %} {% set status_class = 'bg-success' %} {% elif
+        'terlambat' in ringkasan.status|lower %} {% set status_class =
+        'bg-warning' %} {% elif 'selesai' in ringkasan.status|lower %} {% set
+        status_class = 'bg-info' %} {% else %} {% set status_class = 'bg-danger'
+        %} {% endif %}
+        <span class="badge rounded-pill fs-6 {{ status_class }}">
+          {{ ringkasan.status }}
+        </span>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card p-3">
+          <div class="d-flex align-items-center">
+            <div class="icon-circle icon-masuk me-3">
+              <i class="bi bi-box-arrow-in-right"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Jam Masuk</p>
+              <h4 class="fw-bold mb-0">
+                {% if ringkasan.jam_masuk %}{{
+                (ringkasan.jam_masuk|wib).split(', ')[1] }}{% else %}-{% endif
+                %}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="stat-card p-3">
+          <div class="d-flex align-items-center">
+            <div class="icon-circle icon-pulang me-3">
+              <i class="bi bi-box-arrow-left"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Jam Pulang</p>
+              <h4 class="fw-bold mb-0">
+                {% if ringkasan.jam_pulang %}{{
+                (ringkasan.jam_pulang|wib).split(', ')[1] }}{% else %}-{% endif
+                %}
+              </h4>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="stat-card p-3">
+          <div class="d-flex align-items-center">
+            <div class="icon-circle icon-durasi me-3">
+              <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+              <p class="text-muted small mb-0">Durasi Kerja</p>
+              <h4 class="fw-bold mb-0">{{ ringkasan.durasi or '-' }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center">
+      <a
+        href="{{ url_for('user.kehadiran') }}"
+        class="btn btn-gradient-kominfo btn-lg shadow-sm"
+        data-step="7"
+        data-intro="Ini adalah tombol aksi utama. Klik di sini untuk mengambil absensi masuk atau pulang."
+      >
+        <i class="bi bi-camera-fill me-2"></i>
+        Ambil Absen Sekarang
+      </a>
+    </div>
+  </div>
+</div>
+
+<div
+  class="card dashboard-card"
+  data-step="8"
+  data-intro="Dan di bagian bawah, Anda bisa melihat 5 riwayat absensi terbaru Anda. Klik 'Lihat Semua Riwayat' untuk detail."
+>
+  <div class="card-body p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="card-title fw-bold mb-0">⏱️ Riwayat Absensi Terbaru</h5>
+      {% if riwayat %}
+      <a
+        href="{{ url_for('user.riwayat') }}"
+        class="btn btn-sm btn-outline-secondary"
+      >
+        Lihat Semua Riwayat
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Tipe Absen</th>
+            <th>Jam</th>
+            <th>Lokasi (Lat, Lon)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in riwayat %}
+          <tr>
+            <td class="fw-medium">
+              {% if record.timestamp %}{{ (record.timestamp|wib).split(', ')[0]
+              }}{% else %}-{% endif %}
+            </td>
+
+            <td>
+              {% if record.tipe_absen == 'masuk' %}
+              <span class="badge bg-light text-success">
+                <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+              </span>
+              {% elif record.tipe_absen == 'pulang' %}
+              <span class="badge bg-light text-danger">
+                <i class="bi bi-box-arrow-left me-1"></i>Pulang
+              </span>
+              {% else %}
+              <span class="badge bg-light text-info text-capitalize">
+                {{ record.tipe_absen }}
+              </span>
+              {% endif %}
+            </td>
+
+            <td class="fw-medium">
+              {% if record.timestamp %}{{ (record.timestamp|wib).split(', ')[1]
+              }}{% else %}-{% endif %}
+            </td>
+
+            <td>
+              {% if record.latitude and record.longitude %}
+              <a
+                href="https://maps.google.com/?q={{ record.latitude }},{{ record.longitude }}"
+                target="_blank"
+                class="text-decoration-none"
+                title="Lihat di Peta"
+              >
+                <i class="bi bi-geo-alt-fill text-primary me-1"></i>
+                <small class="text-muted">
+                  {{ '%.4f'|format(record.latitude) }}, {{
+                  '%.4f'|format(record.longitude) }}
+                </small>
+              </a>
+              {% else %}
+              <span class="text-muted">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="4" class="text-center py-5">
+              <p class="mb-0 text-muted">Belum ada riwayat absensi.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  var shouldShowTour = {{ show_tour|tojson }};
+  if (shouldShowTour && typeof introJs === "function") {
+    var intro = introJs();
+    // PERBAIKAN 4: Ganti URL hardcoded dengan url_for
+    var markTourUrl = "{{ url_for('user.mark_tour_as_seen') }}";
+
+    intro.oncomplete(function () {
+      fetch(markTourUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          Accept: "application/json",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            console.log("Tur ditandai sebagai selesai.");
+          }
+        });
+    });
+    intro.onexit(function () {
+      fetch(markTourUrl, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+          Accept: "application/json",
+        },
+      });
+    });
+    intro.start();
+  }
+</script>
+
 {% endblock %}

@@ -9,6 +9,9 @@ google-cloud-storage
 google-cloud-error-reporting
 openpyxl
 PyMySQL
+requests
 scipy
 tf-keras
 WTForms
+google-cloud-tasks
+pytz 

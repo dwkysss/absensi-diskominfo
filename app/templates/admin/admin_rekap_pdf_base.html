@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{{ judul_rekap }}</title>
+    <style>
+      /* Pengaturan Kertas A4 */
+      @page {
+        size: A4;
+        margin: 2cm;
+      }
+
+      body {
+        font-family: "Helvetica", "Arial", sans-serif;
+        font-size: 11pt;
+        color: #333;
+        line-height: 1.4;
+      }
+
+      /* Kop Surat Sederhana */
+      .header-kop {
+        text-align: center;
+        margin-bottom: 20px;
+        border-bottom: 3px double #333;
+        padding-bottom: 10px;
+      }
+      .header-kop h2 {
+        margin: 0;
+        font-size: 14pt;
+        text-transform: uppercase;
+      }
+      .header-kop p {
+        margin: 2px 0;
+        font-size: 10pt;
+      }
+
+      /* Judul Laporan */
+      .report-title {
+        text-align: center;
+        margin: 20px 0;
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 12pt;
+      }
+
+      /* Styling Tabel */
+      .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+      }
+      .table th,
+      .table td {
+        border: 1px solid #000; /* Border hitam tegas untuk PDF */
+        padding: 8px;
+        text-align: left;
+        vertical-align: middle;
+      }
+      .table th {
+        background-color: #e0e0e0; /* Abu-abu muda */
+        font-weight: bold;
+        text-align: center;
+      }
+      /* Zebra Striping (Baris selang-seling) */
+      .table tr:nth-child(even) {
+        background-color: #f9f9f9;
+      }
+      /* Kolom angka rata tengah */
+      .text-center {
+        text-align: center !important;
+      }
+
+      /* Bagian Tanda Tangan */
+      .signature-section {
+        margin-top: 50px;
+        width: 100%;
+        page-break-inside: avoid; /* Jangan potong tanda tangan ke halaman lain */
+      }
+      .signature-box {
+        float: right;
+        width: 40%;
+        text-align: center;
+      }
+      .signature-space {
+        height: 80px; /* Ruang untuk tanda tangan */
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header-kop">
+      <h2>PEMERINTAH KABUPATEN BANDUNG</h2>
+      <h2>DINAS KOMUNIKASI DAN INFORMATIKA</h2>
+      <p>
+        Jl. Raya Soreang No. Km 17, Pamekaran, Kec. Soreang, Kabupaten Bandung
+      </p>
+    </div>
+
+    <div class="report-title">{{ judul_rekap }}</div>
+    <p style="text-align: center; font-size: 10pt">
+      Dicetak pada: {{ now.strftime('%d %B %Y') if now else '' }}
+    </p>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th style="width: 5%">No</th>
+          <th style="width: 35%">Nama Pegawai</th>
+          <th style="width: 20%">NIP</th>
+          <th style="width: 10%">Hadir</th>
+          <th style="width: 10%">Alpa</th>
+          <th style="width: 20%">Persentase</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for data in rekap_data %}
+        <tr>
+          <td class="text-center">{{ loop.index }}</td>
+          <td>{{ data.nama }}</td>
+          <td class="text-center">{{ data.nip }}</td>
+          <td class="text-center">{{ data.hadir }}</td>
+          <td class="text-center">{{ data.alpa }}</td>
+          <td class="text-center">{{ "%.1f"|format(data.persentase) }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="signature-section">
+      <div class="signature-box">
+        <p>
+          Bandung, {{ now.strftime('%d %B %Y') if now else
+          '....................' }}
+        </p>
+        <p>Mengetahui,<br />Kepala Dinas / Admin</p>
+
+        <div class="signature-space"></div>
+
+        <p style="text-decoration: underline; font-weight: bold">
+          {{ session['nama'] if session.get('nama') else
+          '(..........................)' }}
+        </p>
+        <p>NIP. ..........................</p>
+      </div>
+    </div>
+  </body>
+</html>

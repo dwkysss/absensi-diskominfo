@@ -1,5 +1,35 @@
+# --- Python & Virtual Environment (Wajib) ---
 venv/
+env/
 __pycache__/
 *.pyc
+
+# --- Environment & Config (Sensitif) ---
 .env
-.DS_Store
+config.py
+instance/
+
+# --- Database ---
+*.sql
+*.sqlite3
+*.db
+
+# --- File Sampah / Arsip (Agar repo tetap ringan) ---
+*.rar
+*.zip
+*.log
+*.pot
+*.mo
+cloud-sql-proxy*
+
+# --- MEDIA & USER DATA (Sesuai Permintaan) ---
+# Mengabaikan isi folder uploads tapi membiarkan foldernya ada (opsional)
+app/static/uploads/
+app/static/uploads_local/
+
+# Mengabaikan database wajah
+face_db/
+
+# --- IDE Settings (VS Code / PyCharm) ---
+.vscode/
+.idea/

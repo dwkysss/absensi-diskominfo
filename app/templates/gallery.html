@@ -1,21 +1,126 @@
 {% extends 'base.html' %} {% block title %}Galeri Kegiatan{% endblock %} {%
-block content %}
+block head %} {{ super() }}
 <style>
-  .gallery-card .card-img-top {
-    cursor: pointer; /* Menandakan gambar bisa diklik */
+  /* ======================================
+     == STYLE GRADIENT (TETAP SAMA) ==
+     ======================================
+  */
+  .btn-gradient-kominfo {
+    color: white;
+    border: none;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 200% auto;
+    transition: background-position 0.3s ease;
   }
-  .gallery-card {
-    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  .btn-gradient-kominfo:hover {
+    background-position: right center;
+    color: white;
   }
-  .gallery-card:hover {
+  .btn-outline-kominfo {
+    color: #007bff;
+    border-color: #007bff;
+  }
+  .btn-outline-kominfo:hover,
+  .btn-outline-kominfo.active {
+    color: white;
+    border-color: #007bff;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-size: 100% auto;
+  }
+  .btn-outline-kominfo:hover:not(.active) {
+    background-position: right center;
+    background-size: 200% auto;
+  }
+  .dropdown-item.active,
+  .dropdown-item:active {
+    color: white;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+    background-color: #007bff; /* Fallback */
+  }
+
+  /* ======================================
+     == REDESAIN LAYOUT GALERI (BARU) ==
+     ======================================
+  */
+
+  /* 1. Layout Masonry (Pinterest-Style) */
+  .gallery-masonry {
+    /* Menggunakan CSS Columns untuk layout masonry yang simpel */
+    column-count: 4; /* 4 kolom di layar besar */
+    column-gap: 1.25rem;
+  }
+
+  /* 2. Kartu Foto (Item Galeri) */
+  .gallery-item {
+    position: relative; /* Kunci untuk overlay */
+    break-inside: avoid; /* Mencegah gambar terpotong antar kolom */
+    margin-bottom: 1.25rem;
+    display: inline-block;
+    width: 100%;
+
+    border-radius: 0.75rem; /* Sudut melengkung */
+    overflow: hidden; /* Penting agar overlay tidak bocor */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition:
+      transform 0.2s ease-in-out,
+      box-shadow 0.2s ease-in-out;
+  }
+  .gallery-item:hover {
     transform: translateY(-5px);
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
   }
-  /* Floating Action Button (FAB) */
+
+  /* 3. Gambar di dalam kartu */
+  .gallery-item img {
+    width: 100%;
+    height: auto; /* Kunci Masonry: tinggi gambar otomatis */
+    display: block; /* Menghilangkan spasi bawah */
+  }
+
+  /* 4. Overlay Caption (Muncul saat hover) */
+  .gallery-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+    color: white;
+    padding: 1.5rem 1rem 1rem 1rem;
+
+    opacity: 0; /* Sembunyi secara default */
+    transition: opacity 0.3s ease;
+    cursor: pointer; /* Menandakan bisa diklik */
+  }
+  .gallery-item:hover .gallery-overlay {
+    opacity: 1; /* Tampilkan saat hover */
+  }
+  .gallery-overlay p {
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 500;
+    /* Mencegah caption terlalu panjang */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 5. Tombol Aksi (Edit/Hapus) */
+  .gallery-actions {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    opacity: 0; /* Sembunyi secara default */
+    transition: opacity 0.3s ease;
+  }
+  .gallery-item:hover .gallery-actions {
+    opacity: 1; /* Tampilkan saat hover */
+  }
+
+  /* 6. Tombol FAB (Floating Action Button) */
   .fab {
     position: fixed;
     bottom: 2rem;
-    right: 2rem; /* Diubah ke kanan bawah */
+    right: 2rem;
     width: 60px;
     height: 60px;
     border-radius: 50%;
@@ -25,46 +130,70 @@ block content %}
     font-size: 2rem;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
   }
-  /* Fix warna teks untuk filter aktif */
-  .btn-group .btn.active {
-    color: white !important;
+
+  /* 7. Responsif untuk Masonry */
+  @media (max-width: 992px) {
+    .gallery-masonry {
+      column-count: 3;
+    } /* 3 kolom di tablet */
+  }
+  @media (max-width: 768px) {
+    .gallery-masonry {
+      column-count: 2;
+    } /* 2 kolom di HP besar */
+  }
+  @media (max-width: 576px) {
+    .gallery-masonry {
+      column-count: 1;
+    } /* 1 kolom di HP kecil */
+    .page-header {
+      flex-direction: column; /* Stack header di HP */
+      align-items: stretch !important;
+    }
+    .page-header .btn-group {
+      margin-top: 1rem;
+      width: 100%;
+    }
   }
 </style>
+{% endblock %} {% block content %}
+<div class="container-xl py-4">
+  <div
+    class="page-header d-flex justify-content-between align-items-center mb-4"
+  >
+    <div>
+      <h1 class="mb-1 fw-bold">Galeri Foto Kegiatan</h1>
+      <p class="text-muted mb-0">Lihat dan bagikan momen kegiatan Anda.</p>
+    </div>
 
-<div class="container-fluid">
-  <div class="text-center mb-4">
-    <h1 class="mb-1 fw-bold">Galeri Foto Kegiatan</h1>
-    <p class="text-muted">Lihat dan bagikan momen kegiatan Anda.</p>
-  </div>
-
-  <!-- PERBAIKAN: Filter diubah menjadi Dropdown -->
-  <div class="d-flex justify-content-center mb-4">
-    <div class="btn-group">
+    <div class="btn-group shadow-sm">
       <a
-        href="{{ url_for('gallery', filter='all') }}"
-        class="btn btn-outline-primary {% if current_filter == 'all' %}active{% endif %}"
-        >Semua Foto</a
+        href="{{ url_for('user.gallery', filter='all') }}"
+        class="btn btn-outline-kominfo {% if current_filter == 'all' %}active{% endif %}"
       >
+        <i class="bi bi-images me-1"></i> Semua
+      </a>
       <a
-        href="{{ url_for('gallery', filter='mine') }}"
-        class="btn btn-outline-primary {% if current_filter == 'mine' %}active{% endif %}"
-        >Foto Saya</a
+        href="{{ url_for('user.gallery', filter='mine') }}"
+        class="btn btn-outline-kominfo {% if current_filter == 'mine' %}active{% endif %}"
       >
+        <i class="bi bi-person-fill me-1"></i> Foto Saya
+      </a>
 
       <div class="btn-group" role="group">
         <button
           type="button"
-          class="btn btn-outline-primary dropdown-toggle"
+          class="btn btn-outline-kominfo dropdown-toggle"
           data-bs-toggle="dropdown"
         >
           Kategori
         </button>
-        <ul class="dropdown-menu">
+        <ul class="dropdown-menu dropdown-menu-end">
           {% for category in categories %}
           <li>
             <a
               class="dropdown-item {% if current_filter|string == category.id|string %}active{% endif %}"
-              href="{{ url_for('gallery', filter=category.id) }}"
+              href="{{ url_for('user.gallery', filter=category.id) }}"
             >
               {{ category.name }}
             </a>
@@ -74,64 +203,52 @@ block content %}
       </div>
     </div>
   </div>
-  <!-- AKHIR PERBAIKAN -->
 
-  <!-- Galeri Foto -->
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-4 g-4">
-    {% for photo in photos %}
-    <div class="col">
-      <div class="card h-100 shadow-sm gallery-card">
-        <img
-          src="{{ url_for('static', filename='uploads/' + photo.filename) }}"
-          class="card-img-top"
-          alt="{{ photo.caption }}"
-          style="height: 200px; object-fit: cover"
-          data-bs-toggle="modal"
-          data-bs-target="#photoModal"
-          data-bs-image-url="{{ url_for('static', filename='uploads/' + photo.filename) }}"
-          data-bs-caption="{{ photo.caption or 'Foto Kegiatan' }}"
-        />
+  <div class="gallery-masonry">
+    {% for photo in photos %} {% set image_url = url_for('static',
+    filename=photo.filename) %}
 
-        <div class="card-body">
-          <p class="card-text small">
-            {{ photo.caption or 'Tanpa keterangan' }}
-          </p>
-        </div>
-        {% if photo.uploader_user_id == session.user_id %}
-        <div
-          class="card-footer bg-white d-flex justify-content-end border-0 pt-0"
-        >
-          <a
-            href="{{ url_for('edit_gallery_photo', photo_id=photo.id) }}"
-            class="btn btn-sm btn-outline-warning me-2"
-            >Edit</a
-          >
-          <form
-            action="{{ url_for('delete_gallery_photo', photo_id=photo.id) }}"
-            method="POST"
-            onsubmit="return confirm('Anda yakin ingin menghapus foto ini?');"
-          >
-            <button type="submit" class="btn btn-sm btn-outline-danger">
-              Hapus
-            </button>
-          </form>
-        </div>
-        {% endif %}
+    <div class="gallery-item">
+      <img src="{{ image_url }}" alt="{{ photo.caption }}" />
+
+      <div
+        class="gallery-overlay"
+        data-bs-toggle="modal"
+        data-bs-target="#photoModal"
+        data-bs-image-url="{{ image_url }}"
+        data-bs-caption="{{ photo.caption or 'Foto Kegiatan' }}"
+      >
+        <p>{{ photo.caption or 'Tanpa keterangan' }}</p>
       </div>
-    </div>
-    {% else %}
-    <div class="col-12">
-      <p class="text-center text-muted mt-5">
-        Tidak ada foto untuk ditampilkan dalam kategori ini.
-      </p>
+
+      {% if photo.uploader_user_id == session.user_id %}
+      <div class="gallery-actions">
+        <form
+          action="{{ url_for('user.delete_gallery_photo', photo_id=photo.id) }}"
+          method="POST"
+          style="display: inline"
+          onsubmit="return confirm('Anda yakin ingin menghapus foto ini?');"
+        >
+          <button type="submit" class="btn btn-sm btn-danger" title="Hapus">
+            <i class="bi bi-trash-fill"></i>
+          </button>
+        </form>
+      </div>
+      {% endif %}
     </div>
     {% endfor %}
   </div>
-</div>
 
-<!-- Tombol Upload FAB (Floating Action Button) -->
+  {% if not photos %}
+  <div class="col-12">
+    <p class="text-center text-muted mt-5">
+      Tidak ada foto untuk ditampilkan dalam kategori ini.
+    </p>
+  </div>
+  {% endif %}
+</div>
 <button
-  class="btn btn-primary fab"
+  class="btn btn-gradient-kominfo fab"
   data-bs-toggle="modal"
   data-bs-target="#uploadModal"
 >
@@ -150,7 +267,6 @@ block content %}
   </svg>
 </button>
 
-<!-- Modal untuk Unggah Foto -->
 <div class="modal fade" id="uploadModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -164,7 +280,7 @@ block content %}
       </div>
       <div class="modal-body">
         <form
-          action="{{ url_for('gallery') }}"
+          action="{{ url_for('user.gallery') }}"
           method="POST"
           enctype="multipart/form-data"
         >
@@ -193,7 +309,9 @@ block content %}
             >
               Batal
             </button>
-            <button type="submit" class="btn btn-primary">Unggah</button>
+            <button type="submit" class="btn btn-gradient-kominfo">
+              Unggah
+            </button>
           </div>
         </form>
       </div>
@@ -201,7 +319,6 @@ block content %}
   </div>
 </div>
 
-<!-- Modal baru untuk preview dan download foto -->
 <div class="modal fade" id="photoModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content">
@@ -217,7 +334,12 @@ block content %}
         <img id="modalImage" src="" class="img-fluid" alt="Preview Foto" />
       </div>
       <div class="modal-footer">
-        <a id="downloadButton" href="#" class="btn btn-primary" download>
+        <a
+          id="downloadButton"
+          href="#"
+          class="btn btn-gradient-kominfo"
+          download
+        >
           <i class="bi bi-download me-2"></i>Download Foto
         </a>
       </div>
@@ -231,6 +353,7 @@ block content %}
   if (photoModal) {
     photoModal.addEventListener("show.bs.modal", function (event) {
       const triggerElement = event.relatedTarget;
+      // Ambil data dari .gallery-overlay yang diklik
       const imageUrl = triggerElement.getAttribute("data-bs-image-url");
       const caption = triggerElement.getAttribute("data-bs-caption");
 

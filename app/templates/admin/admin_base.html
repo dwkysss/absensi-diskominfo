@@ -1,21 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Admin Panel{% endblock %}</title>
 
-    <!-- Bootstrap CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-    <!-- Bootstrap Icons -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <!-- Google Fonts -->
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -28,12 +26,21 @@
         font-family: "Poppins", sans-serif;
         background-color: #f8f9fa;
       }
+
+      /* == PERUBAHAN 1: Izinkan konten 'meluap' == */
       .navbar {
         background-color: #ffffff;
         box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07);
         padding-top: 0.75rem;
         padding-bottom: 0.75rem;
+        overflow: visible; /* <-- Ditambahkan */
       }
+
+      /* == PERUBAHAN 2: Tambahkan 'position: relative' == */
+      .navbar .container-fluid {
+        position: relative; /* <-- Ditambahkan */
+      }
+
       .navbar-brand {
         font-weight: 600;
         color: #343a40 !important;
@@ -60,23 +67,58 @@
         padding-top: 2.5rem;
         padding-bottom: 2.5rem;
       }
+
+      /* ==================================
+        == 3. TAMBAHKAN ANIMASI FADE ==
+        ==================================
+      */
+      @keyframes pulseFade {
+        0% {
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.9;
+        }
+        80% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* ==================================
+        == 4. TAMBAHKAN STYLE SKYLINE ==
+        ==================================
+      */
+      .navbar-skyline-decoration {
+        position: absolute;
+        /* Disesuaikan untuk teks "Admin" yang lebih pendek */
+        left: 100px;
+        bottom: -11px; /* Posisi gantung */
+        height: 30px; /* Ukuran */
+        pointer-events: none;
+        z-index: 1000;
+        animation: pulseFade 5s ease-in-out infinite;
+      }
     </style>
+
+    {% block head %}{% endblock %}
   </head>
   <body>
-    <!-- Navbar -->
     <nav class="navbar navbar-expand-lg sticky-top">
       <div class="container-fluid">
         <a
           class="navbar-brand d-flex align-items-center"
-          href="{{ url_for('dashboard') }}"
+          href="{{ url_for('admin.dashboard') }}"
         >
           <img
-            src="{{ url_for('static', filename='uploads/logo/' + app_logo) }}"
+            src="{{ app_logo }}"
             alt="Logo"
             height="30"
             class="d-inline-block align-text-top me-2"
           />
-          Absensi Diskominfo
+          Admin
         </a>
         <button
           class="navbar-toggler"
@@ -92,29 +134,35 @@
 
         <div class="collapse navbar-collapse" id="navbarNav">
           <ul class="navbar-nav ms-auto align-items-center">
-            <!-- Menu utama Admin -->
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin_dashboard') }}"
-                ><i class="bi bi-speedometer2"></i> Dashboard</a
-              >
+              <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                <i class="bi bi-speedometer2"></i> Dashboard
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin_rekap_kehadiran') }}"
-                ><i class="bi bi-card-checklist"></i> Rekap Kehadiran</a
-              >
+              <a class="nav-link" href="{{ url_for('admin.rekap_kehadiran') }}">
+                <i class="bi bi-card-checklist"></i> Rekap Kehadiran
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin_manage_photos') }}"
-                ><i class="bi bi-images"></i> Manajemen Foto</a
+              <a
+                class="nav-link"
+                href="{{ url_for('admin.pending_approval') }}"
               >
+                <i class="bi bi-person-check-fill"></i> Persetujuan Absen
+              </a>
             </li>
             <li class="nav-item">
-              <a class="nav-link" href="{{ url_for('admin_settings') }}"
-                ><i class="bi bi-gear-fill"></i> Pengaturan</a
-              >
+              <a class="nav-link" href="{{ url_for('admin.manage_photos') }}">
+                <i class="bi bi-images"></i> Manajemen Foto
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{{ url_for('admin.settings') }}">
+                <i class="bi bi-gear-fill"></i> Pengaturan
+              </a>
             </li>
 
-            <!-- Dropdown User -->
             <li class="nav-item dropdown">
               <a
                 class="nav-link dropdown-toggle"
@@ -123,24 +171,38 @@
                 data-bs-toggle="dropdown"
                 aria-expanded="false"
               >
-                <i class="bi bi-person-circle"></i> Halo, {{ session['nama'] }}
-                (Admin)
+                <i class="bi bi-person-circle"></i>
+                Halo, {{ session['nama'] }} (Admin)
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('user.dashboard') }}"
+                  >
+                    <i class="bi bi-arrow-left-square"></i>
+                    Kembali ke Dashboard
+                  </a>
+                </li>
                 <li><hr class="dropdown-divider" /></li>
                 <li>
-                  <a class="dropdown-item" href="{{ url_for('logout') }}"
-                    ><i class="bi bi-box-arrow-right"></i> Logout</a
-                  >
+                  <a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                    <i class="bi bi-box-arrow-right"></i> Logout
+                  </a>
                 </li>
               </ul>
             </li>
           </ul>
         </div>
+
+        <img
+          src="{{ url_for('static', filename='images/skyline.png') }}"
+          alt="Skyline Kab. Bandung"
+          class="navbar-skyline-decoration d-none d-lg-block"
+        />
       </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="container main-container">
       {% with messages = get_flashed_messages(with_categories=true) %} {% if
       messages %} {% for category, message in messages %}
@@ -150,7 +212,6 @@
       {% endfor %} {% endif %} {% endwith %} {% block content %}{% endblock %}
     </main>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

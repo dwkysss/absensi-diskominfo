@@ -1,15 +1,65 @@
-{% extends 'base.html' %} {% block title %}Login{% endblock %} {% block content
-%}
-<div class="container mt-5" style="max-width: 500px">
-  <h1 class="text-center">Login Sistem</h1>
+{% extends 'base.html' %} {% block title %}Login{% endblock %} {% block head %}
+{{ super() }}
+<style>
+  body {
+    /* Kode background Anda (SUDAH BENAR) */
+    background: url("{{ url_for('static', filename='uploads_local/logos/background-login.jpg') }}")
+      no-repeat center center fixed;
+    -webkit-background-size: cover;
+    -moz-background-size: cover;
+    -o-background-size: cover;
+    background-size: cover;
+  }
 
+  .login-card {
+    /* Efek "Glassmorphism" */
+    background-color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+    border: none;
+  }
+
+  #togglePassword {
+    cursor: pointer;
+    background-color: #fff;
+  }
+
+  /* ======================================
+     == STYLE BARU UNTUK TOMBOL GRADIENT ==
+     ======================================
+  */
+  .btn-gradient-kominfo {
+    /* 1. Teks dan Border */
+    color: white; /* Pastikan teks tetap putih */
+    border: none; /* Hapus border default */
+
+    /* 2. Gradien (mengambil 3 warna dari logo) */
+    /* Arah: ke kanan. Warna: Biru Tua -> Biru Medium -> Biru Muda */
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+
+    /* 3. Efek Hover Halus */
+    background-size: 200% auto; /* Buat background 2x lipat agar bisa digeser */
+    transition: background-position 0.3s ease;
+  }
+
+  .btn-gradient-kominfo:hover {
+    background-position: right center; /* Geser background ke kanan saat di-hover */
+    color: white;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container mt-5" style="max-width: 500px">
   {% with messages = get_flashed_messages(with_categories=true) %} {% if
   messages %} {% for category, message in messages %}
   <div class="alert alert-{{ category }} mt-3" role="alert">{{ message }}</div>
   {% endfor %} {% endif %} {% endwith %}
 
-  <div class="card p-4 mt-3">
-    <form method="POST" action="{{ url_for('login') }}">
+  <div class="card login-card p-4 mt-3">
+    <h1 class="text-center mb-4">Login Sistem</h1>
+
+    <form method="POST" action="{{ url_for('auth.login') }}">
       <div class="mb-3">
         <label for="nip" class="form-label">NIP</label>
         <input type="text" class="form-control" id="nip" name="nip" required />
@@ -17,26 +67,84 @@
 
       <div class="mb-3">
         <label for="password" class="form-label">Password</label>
+        <div class="input-group">
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            name="password"
+            required
+          />
+          <span class="input-group-text" id="togglePassword">
+            <i class="bi bi-eye-fill" id="eye-icon"></i>
+          </span>
+        </div>
+      </div>
+      <div class="mb-3 border p-3 bg-light rounded">
+        <label class="form-label">Verifikasi Keamanan</label>
+        <div class="text-center mb-2">
+          <img
+            src="{{ url_for('auth.captcha_image') }}"
+            alt="Kode Verifikasi"
+            class="img-fluid border"
+            style="height: 50px"
+          />
+        </div>
+        <label for="captcha" class="form-label small"
+          >Masukkan Kode Di Atas</label
+        >
         <input
-          type="password"
+          type="text"
           class="form-control"
-          id="password"
-          name="password"
+          id="captcha"
+          name="captcha"
           required
+          autocomplete="off"
         />
+        {% if captcha_error %}
+        <div class="text-danger small mt-2">
+          <strong>Gagal:</strong> {{ captcha_error }}
+        </div>
+        {% endif %}
       </div>
 
       <div class="d-grid">
-        <button type="submit" class="btn btn-primary">Login</button>
+        <button type="submit" class="btn btn-gradient-kominfo">Login</button>
       </div>
     </form>
-  </div>
 
-  <div class="text-center mt-3">
-    <p>
-      Belum punya akun?
-      <a href="{{ url_for('register') }}">Daftar di sini</a>
-    </p>
+    <div class="text-center mt-3">
+      <p>
+        Belum punya akun?
+        <a href="{{ url_for('auth.register') }}">Daftar di sini</a>
+      </p>
+    </div>
   </div>
 </div>
+
+<script>
+  // Ambil elemen-elemen yang kita butuhkan
+  const togglePassword = document.getElementById("togglePassword");
+  const password = document.getElementById("password");
+  const eyeIcon = document.getElementById("eye-icon");
+
+  // Tambahkan event listener 'click' ke ikon
+  togglePassword.addEventListener("click", function (e) {
+    // Toggle tipe input antara 'password' dan 'text'
+    const type =
+      password.getAttribute("type") === "password" ? "text" : "password";
+    password.setAttribute("type", type);
+
+    // Toggle ikon mata (buka/tutup)
+    if (type === "password") {
+      // Jika tipe password, ikon mata terbuka
+      eyeIcon.classList.remove("bi-eye-slash-fill");
+      eyeIcon.classList.add("bi-eye-fill");
+    } else {
+      // Jika tipe text, ikon mata tertutup (dicoret)
+      eyeIcon.classList.remove("bi-eye-fill");
+      eyeIcon.classList.add("bi-eye-slash-fill");
+    }
+  });
+</script>
 {% endblock %}

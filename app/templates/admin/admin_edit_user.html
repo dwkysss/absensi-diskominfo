@@ -1,36 +1,72 @@
-{% extends 'admin/admin_base.html' %}
-{% block title %}Edit Pengguna{% endblock %}
-{% block content %}
-<div class="container" style="max-width: 600px;">
-    <h1 class="text-center">Edit Pengguna</h1>
-    <p class="text-center text-muted">Anda sedang mengubah data untuk {{ user.nama }}.</p>
+{% extends 'admin/admin_base.html' %} {% block title %}Edit Pengguna{% endblock
+%} {% block content %}
+<div class="container" style="max-width: 600px">
+  <h1 class="text-center">Edit Pengguna</h1>
+  <p class="text-center text-muted">
+    Anda sedang mengubah data untuk {{ user.nama }}.
+  </p>
 
-    <div class="card p-4 mt-3">
-        <form method="POST">
-            <div class="mb-3">
-                <label for="nama" class="form-label">Nama Lengkap</label>
-                <input type="text" class="form-control" id="nama" name="nama" value="{{ user.nama }}" required>
-            </div>
-            <div class="mb-3">
-                <label for="nip" class="form-label">NIP</label>
-                <input type="text" class="form-control" id="nip" name="nip" value="{{ user.nip }}" required>
-            </div>
-            <div class="mb-3">
-                <label for="jabatan" class="form-label">Jabatan</label>
-                <input type="text" class="form-control" id="jabatan" name="jabatan" value="{{ user.jabatan or '' }}">
-            </div>
-            <div class="mb-3">
-                <label for="role" class="form-label">Peran (Role)</label>
-                <select class="form-select" id="role" name="role">
-                    <option value="user" {% if user.role == 'user' %}selected{% endif %}>User</option>
-                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
-                </select>
-            </div>
-            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Batal</a>
-                <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
-            </div>
-        </form>
-    </div>
+  <div class="card p-4 mt-3">
+    <form method="POST">
+      <div class="mb-3">
+        <label for="nama" class="form-label">Nama Lengkap</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nama"
+          name="nama"
+          value="{{ user.nama }}"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="nip" class="form-label">NIP</label>
+        <input
+          type="text"
+          class="form-control"
+          id="nip"
+          name="nip"
+          value="{{ user.nip }}"
+          required
+        />
+      </div>
+      <div class="mb-3">
+        <label for="jabatan" class="form-label">Jabatan</label>
+        <input
+          type="text"
+          class="form-control"
+          id="jabatan"
+          name="jabatan"
+          value="{{ user.jabatan or '' }}"
+        />
+      </div>
+      <div class="mb-3">
+        <label for="role" class="form-label">Peran (Role)</label>
+        <select class="form-select" id="role" name="role">
+          <option value="user" {% if user.role="" ="user" %}selected{% endif %}>
+            User
+          </option>
+          <option
+            value="admin"
+            {%
+            if
+            user.role=""
+            ="admin"
+            %}selected{%
+            endif
+            %}
+          >
+            Admin
+          </option>
+        </select>
+      </div>
+      <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-secondary"
+          >Batal</a
+        >
+        <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
 </div>
 {% endblock %}

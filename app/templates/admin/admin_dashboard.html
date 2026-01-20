@@ -1,19 +1,57 @@
 {% extends 'admin/admin_base.html' %} {% block title %}Admin Dashboard{%
 endblock %} {% block content %}
+
+<style>
+  /* ... (CSS Anda tidak berubah) ... */
+  .card-diskominfo-dark {
+    background-color: #003366;
+    color: white;
+  }
+  .card-diskominfo-medium {
+    background-color: #0056a0;
+    color: white;
+  }
+  .card-diskominfo-light {
+    background-color: #0099cc;
+    color: white;
+  }
+  .card-diskominfo-grey {
+    background-color: #f0f4f8;
+    color: #333;
+  }
+  .card-diskominfo-grey .card-title {
+    color: #555;
+  }
+  .card-diskominfo-grey .card-text {
+    color: #003366;
+  }
+  .action-forms {
+    display: flex;
+    gap: 5px;
+  }
+  .header-gradient-kominfo {
+    color: white;
+    border: none;
+    background-image: linear-gradient(to right, #2a4b8d, #007bff, #00b5e2);
+  }
+  .header-gradient-kominfo h4 {
+    color: white;
+  }
+</style>
+
 <h1 class="mb-4">Admin Dashboard</h1>
 
-<!-- 1. Ringkasan Statistik -->
 <div class="row">
   <div class="col-md-3 mb-4">
-    <div class="card text-white bg-primary h-100">
+    <div class="card card-diskominfo-dark h-100">
       <div class="card-body">
-        <h5 class="card-title">👤 Jumlah Pegawai</h5>
+        <h5 class="card-title">👤 Pegawai Aktif</h5>
         <h2 class="card-text">{{ statistik.total_pegawai }}</h2>
       </div>
     </div>
   </div>
   <div class="col-md-3 mb-4">
-    <div class="card text-white bg-success h-100">
+    <div class="card card-diskominfo-medium h-100">
       <div class="card-body">
         <h5 class="card-title">✅ Hadir Hari Ini</h5>
         <h2 class="card-text">{{ statistik.hadir_hari_ini }}</h2>
@@ -21,7 +59,7 @@ endblock %} {% block content %}
     </div>
   </div>
   <div class="col-md-3 mb-4">
-    <div class="card text-white bg-danger h-100">
+    <div class="card card-diskominfo-light h-100">
       <div class="card-body">
         <h5 class="card-title">❌ Tidak Hadir Hari Ini</h5>
         <h2 class="card-text">{{ statistik.tidak_hadir_hari_ini }}</h2>
@@ -29,7 +67,7 @@ endblock %} {% block content %}
     </div>
   </div>
   <div class="col-md-3 mb-4">
-    <div class="card text-white bg-warning h-100">
+    <div class="card card-diskominfo-grey h-100">
       <div class="card-body">
         <h5 class="card-title">🕒 Terlambat Hari Ini</h5>
         <h2 class="card-text">{{ statistik.terlambat_hari_ini }}</h2>
@@ -38,7 +76,83 @@ endblock %} {% block content %}
   </div>
 </div>
 
-<!-- 2. Tabel Kehadiran Hari Ini -->
+<div class="card mb-4 shadow">
+  <div
+    class="card-header header-gradient-kominfo d-flex justify-content-between align-items-center"
+  >
+    <h4 class="m-0">
+      <i class="bi bi-person-plus-fill"></i> User Menunggu Persetujuan
+      <span class="badge bg-danger ms-2">{{ pending_users|length }}</span>
+    </h4>
+    <input
+      type="text"
+      id="pendingUserSearch"
+      class="form-control form-control-sm"
+      placeholder="Cari Nama atau NIP..."
+      style="width: 250px"
+    />
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-sm table-hover">
+        <thead>
+          <tr>
+            <th>Nama</th>
+            <th>NIP</th>
+            <th>Jabatan</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="pendingUserTableBody">
+          {% for user in pending_users %}
+          <tr>
+            <td>{{ user.nama }}</td>
+            <td>{{ user.nip }}</td>
+            <td>{{ user.jabatan or '-' }}</td>
+            <td>
+              <div class="action-forms">
+                <form
+                  action="{{ url_for('admin.approve_user', user_id=user.id) }}"
+                  method="POST"
+                >
+                  <button type="submit" class="btn btn-success btn-sm">
+                    <i class="bi bi-check-lg"></i> Setujui
+                  </button>
+                </form>
+                <form
+                  action="{{ url_for('admin.delete_user', user_id=user.id) }}"
+                  method="POST"
+                  onsubmit="
+                    return confirm(
+                      'Anda yakin ingin menolak dan menghapus user ini?',
+                    );
+                  "
+                >
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-x-lg"></i> Tolak
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr class="no-pending-users-row">
+            <td colspan="4" class="text-center">
+              Tidak ada user yang menunggu persetujuan.
+            </td>
+          </tr>
+          {% endfor %}
+          <tr id="noPendingResults" style="display: none">
+            <td colspan="4" class="text-center text-muted">
+              Tidak ada user yang cocok.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <div class="card mb-4">
   <div class="card-header">
     <h4>Tabel Kehadiran Hari Ini ({{ now.strftime('%d %B %Y') }})</h4>
@@ -53,21 +167,17 @@ endblock %} {% block content %}
             <th>Jam Pulang</th>
             <th>Status</th>
             <th>Foto</th>
-            <!-- KOLOM BARU -->
           </tr>
         </thead>
         <tbody>
           {% for data in detail_kehadiran %}
           <tr>
             <td>{{ data.user.nama }}</td>
-            <td>
-              {{ data.jam_masuk.timestamp.strftime('%H:%M:%S') if data.jam_masuk
-              else '-' }}
-            </td>
-            <td>
-              {{ data.jam_pulang.timestamp.strftime('%H:%M:%S') if
-              data.jam_pulang else '-' }}
-            </td>
+
+            <td>{{ data.jam_masuk }}</td>
+
+            <td>{{ data.jam_pulang }}</td>
+
             <td>
               {% if data.status == 'Hadir' %}
               <span class="badge bg-success">Hadir</span>
@@ -77,53 +187,24 @@ endblock %} {% block content %}
               <span class="badge bg-danger">Belum Absen</span>
               {% endif %}
             </td>
-            <!-- KONTEN KOLOM BARU -->
             <td>
-              {% if data.jam_masuk %}
+              {% if data.masuk_record %}
               <button
                 class="btn btn-outline-secondary btn-sm"
                 data-bs-toggle="modal"
                 data-bs-target="#imageModal"
-                data-bs-image="{{ url_for('static', filename='uploads/' + data.jam_masuk.foto_absen) }}"
+                data-bs-image="{{ url_for('static', filename=data.masuk_record.foto_absen) }}"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  class="bi bi-camera"
-                  viewBox="0 0 16 16"
-                >
-                  <path
-                    d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"
-                  />
-                  <path
-                    d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0-1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
-                  />
-                </svg>
+                <i class="bi bi-camera"></i>
               </button>
-              {% endif %} {% if data.jam_pulang %}
+              {% endif %} {% if data.pulang_record %}
               <button
                 class="btn btn-outline-secondary btn-sm"
                 data-bs-toggle="modal"
                 data-bs-target="#imageModal"
-                data-bs-image="{{ url_for('static', filename='uploads/' + data.jam_pulang.foto_absen) }}"
+                data-bs-image="{{ url_for('static', filename=data.pulang_record.foto_absen) }}"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  fill="currentColor"
-                  class="bi bi-camera"
-                  viewBox="0 0 16 16"
-                >
-                  <path
-                    d="M15 12a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1.172a3 3 0 0 0 2.12-.879l.83-.828A1 1 0 0 1 6.827 3h2.344a1 1 0 0 1 .707.293l.828.828A3 3 0 0 0 12.828 5H14a1 1 0 0 1 1 1zM2 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1.172a2 2 0 0 1-1.414-.586l-.828-.828A2 2 0 0 0 9.172 2H6.828a2 2 0 0 0-1.414.586l-.828.828A2 2 0 0 1 3.172 4z"
-                  />
-                  <path
-                    d="M8 11a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5m0-1a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3"
-                  />
-                </svg>
+                <i class="bi bi-camera"></i>
               </button>
               {% endif %}
             </td>
@@ -135,65 +216,80 @@ endblock %} {% block content %}
   </div>
 </div>
 
-<!-- 3. Tabel Manajemen Pengguna (Tetap Ada) -->
 <div class="card">
   <div class="card-header d-flex justify-content-between align-items-center">
-    <h4>Manajemen Pengguna</h4>
-    <a href="{{ url_for('admin_add_user') }}" class="btn btn-success"
-      >Tambah Pengguna Baru</a
-    >
+    <h4>Manajemen Pengguna (Aktif)</h4>
+    <div class="d-flex align-items-center gap-2">
+      <input
+        type="text"
+        id="userInputSearch"
+        class="form-control form-control-sm"
+        placeholder="Cari Nama atau NIP..."
+        style="width: 250px"
+      />
+      <a
+        href="{{ url_for('admin.add_user') }}"
+        class="btn btn-success btn-sm text-nowrap"
+      >
+        <i class="bi bi-plus-lg"></i> Tambah Pengguna
+      </a>
+    </div>
   </div>
   <div class="card-body">
     <div class="table-responsive">
       <table class="table table-hover">
         <thead>
           <tr>
-            <th>ID</th>
             <th>NIP</th>
             <th>Nama</th>
             <th>Role</th>
             <th>Aksi</th>
           </tr>
         </thead>
-        <tbody>
-          {% for user in users %}
+        <tbody id="activeUserTableBody">
+          {% for user in active_users %}
           <tr>
-            <td>{{ user.id }}</td>
             <td>{{ user.nip }}</td>
             <td>{{ user.nama }}</td>
             <td><span class="badge bg-secondary">{{ user.role }}</span></td>
             <td>
               <a
-                href="{{ url_for('admin_edit_user', user_id=user.id) }}"
+                href="{{ url_for('admin.edit_user', user_id=user.id) }}"
                 class="btn btn-sm btn-warning"
-                >Edit</a
               >
+                <i class="bi bi-pencil-fill"></i> Edit
+              </a>
               <form
-                action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                action="{{ url_for('admin.delete_user', user_id=user.id) }}"
                 method="POST"
                 style="display: inline"
-                onsubmit="return confirm('Anda yakin ingin menghapus pengguna ini?');"
+                onsubmit="
+                  return confirm('Anda yakin ingin menghapus pengguna ini?');
+                "
               >
                 <button type="submit" class="btn btn-sm btn-danger">
-                  Hapus
+                  <i class="bi bi-trash-fill"></i> Hapus
                 </button>
               </form>
             </td>
           </tr>
           {% endfor %}
+          <tr id="noActiveResults" style="display: none">
+            <td colspan="4" class="text-center text-muted">
+              Tidak ada user yang cocok.
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>
   </div>
 </div>
 
-<!-- Modal untuk preview gambar -->
 <div
   class="modal fade"
   id="imageModal"
   tabindex="-1"
   aria-labelledby="imageModalLabel"
-  aria-hidden="true"
 >
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
@@ -219,7 +315,6 @@ endblock %} {% block content %}
 </div>
 
 <script>
-  // Script untuk menampilkan gambar di modal
   const imageModal = document.getElementById("imageModal");
   if (imageModal) {
     imageModal.addEventListener("show.bs.modal", function (event) {
@@ -229,5 +324,83 @@ endblock %} {% block content %}
       modalImage.src = imageUrl;
     });
   }
+
+  document
+    .getElementById("userInputSearch")
+    .addEventListener("keyup", function () {
+      let filter = this.value.toLowerCase();
+      let tableBody = document.getElementById("activeUserTableBody");
+      let rows = tableBody.getElementsByTagName("tr");
+      let noResultRow = document.getElementById("noActiveResults");
+      let found = false;
+
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].id === "noActiveResults") continue;
+
+        let nipCell = rows[i].getElementsByTagName("td")[0];
+        let nameCell = rows[i].getElementsByTagName("td")[1];
+        if (nipCell && nameCell) {
+          let nipText = nipCell.textContent || nipCell.innerText;
+          let nameText = nameCell.textContent || nameCell.innerText;
+          if (
+            nipText.toLowerCase().indexOf(filter) > -1 ||
+            nameText.toLowerCase().indexOf(filter) > -1
+          ) {
+            rows[i].style.display = "";
+            found = true;
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      }
+      if (noResultRow) {
+        noResultRow.style.display = found ? "none" : "";
+      }
+    });
+
+  document
+    .getElementById("pendingUserSearch")
+    .addEventListener("keyup", function () {
+      let filter = this.value.toLowerCase();
+      let tableBody = document.getElementById("pendingUserTableBody");
+      let rows = tableBody.getElementsByTagName("tr");
+      let noResultRow = document.getElementById("noPendingResults");
+      let originalNoUsersRow = tableBody.querySelector(".no-pending-users-row");
+      let found = false;
+
+      for (let i = 0; i < rows.length; i++) {
+        if (
+          rows[i].id === "noPendingResults" ||
+          rows[i].classList.contains("no-pending-users-row")
+        ) {
+          continue;
+        }
+
+        let nipCell = rows[i].getElementsByTagName("td")[0];
+        let nameCell = rows[i].getElementsByTagName("td")[1];
+        if (nipCell && nameCell) {
+          let nipText = nipCell.textContent || nipCell.innerText;
+          let nameText = nameCell.textContent || nameCell.innerText;
+          if (
+            nipText.toLowerCase().indexOf(filter) > -1 ||
+            nameText.toLowerCase().indexOf(filter) > -1
+          ) {
+            rows[i].style.display = "";
+            found = true;
+          } else {
+            rows[i].style.display = "none";
+          }
+        }
+      }
+
+      if (noResultRow) {
+        if (!found && !originalNoUsersRow) {
+          noResultRow.style.display = "";
+        } else {
+          noResultRow.style.display = "none";
+        }
+      }
+    });
 </script>
+
 {% endblock %}

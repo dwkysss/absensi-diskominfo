@@ -1,0 +1,261 @@
+{% extends 'admin/admin_base.html' %} {% block title %}Persetujuan Absen Foto{%
+endblock %} {% block head %} {{ super() }}
+<style>
+  /* Style untuk form persetujuan yang baru */
+  .approval-card {
+    border-radius: 0.75rem;
+  }
+  .approval-card .card-header {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #e9ecef;
+  }
+
+  /* ================================
+      == 1. MODIFIKASI GRID LAYOUT ==
+      ================================
+  */
+  .user-approval-row {
+    display: grid;
+    /* Tambahkan kolom 80px di awal untuk foto wajah */
+    grid-template-columns: 80px 1fr 1fr 70px; /* Wajah | User | Tipe Absen | Tolak */
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid #eee;
+  }
+  .user-approval-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .user-approval-row label {
+    margin-bottom: 0.25rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+  /* Style untuk tombol 'Tolak' (checkbox) */
+  .reject-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .reject-toggle .form-check-input {
+    width: 1.5em;
+    height: 1.5em;
+    cursor: pointer;
+  }
+
+  /* ================================
+      == 2. STYLE BARU UNTUK FOTO WAJAH ==
+      ================================
+  */
+  .face-crop {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 8px;
+    background-color: #eee; /* Placeholder jika gambar gagal dimuat */
+  }
+</style>
+{% endblock %} {% block content %}
+<h1 class="mb-4">Persetujuan Absensi dari Foto</h1>
+
+{% with messages = get_flashed_messages(with_categories=true) %} {% if messages
+%} {% for category, message in messages %}
+<div class="alert alert-{{ category }}">{{ message }}</div>
+{% endfor %} {% endif %} {% endwith %}
+
+<div class="row">
+  {% for photo, items in sorted_grouped_data %}
+  <div class="col-lg-12">
+    <div class="card shadow-sm mb-4 approval-card">
+      <div class="card-header">
+        <div class="d-flex align-items-center">
+          <img
+            src="{{ url_for('static', filename=photo.filename) }}"
+            width="80"
+            class="img-thumbnail me-3"
+            alt="Foto Kegiatan"
+          />
+          <div>
+            <h5 class="mb-0">{{ photo.caption or 'Tanpa Keterangan' }}</h5>
+            <small class="text-muted">
+              Diunggah: {{ photo.created_at|wib }} | Ditemukan {{ items|length
+              }} user.
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <form
+        class="approval-form"
+        action="{{ url_for('admin.batch_process_recognitions', photo_id=photo.id) }}"
+        method="POST"
+      >
+        <div class="card-body p-4">
+          <p class="fw-bold mb-2">Crosscheck User Terdeteksi:</p>
+
+          {% for item in items %}
+          <div class="user-approval-row">
+            <div>
+              <img
+                src="{{ url_for('admin.get_face_crop', rec_id=item.id) }}"
+                class="face-crop"
+                alt="Wajah"
+              />
+            </div>
+
+            <div>
+              <label for="user_id_{{ item.id }}" class="form-label"
+                >User Terdeteksi (Koreksi jika salah):</label
+              >
+              <select
+                name="user_id_{{ item.id }}"
+                id="user_id_{{ item.id }}"
+                class="form-select form-select-sm user-select"
+              >
+                <option value="">-- Jangan Setujui --</option>
+                {% for user in all_users %}
+                <option value="{{ user.id }}" {% if user.id == item.user_id %}selected{% endif %}>
+                  {{ user.nama }} (NIP: {{ user.nip }})
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <label for="tipe_absen_{{ item.id }}" class="form-label"
+                >Setujui sebagai:</label
+              >
+
+              {% set upload_hour = (photo.created_at.hour + 7) % 24 %}
+
+              <select
+                name="tipe_absen_{{ item.id }}"
+                id="tipe_absen_{{ item.id }}"
+                class="form-select form-select-sm"
+              >
+                <option value="" {% if upload_hour < 7 or upload_hour >= 17 %}selected{% endif %}>
+                  -- Pilih Tipe --
+                </option>
+                <option value="masuk" {% if 7 <= upload_hour < 12 %}selected{% endif %}>
+                  Absen Masuk
+                </option>
+                <option value="pulang" {% if 12 <= upload_hour < 17 %}selected{% endif %}>
+                  Absen Pulang
+                </option>
+                <option value="dinas_luar">Dinas Luar</option>
+              </select>
+            </div>
+
+            <div class="reject-toggle text-center">
+              <label for="reject_{{ item.id }}" class="form-label text-danger"
+                >Tolak</label
+              >
+              <input
+                type="checkbox"
+                name="reject_{{ item.id }}"
+                id="reject_{{ item.id }}"
+                class="form-check-input"
+                title="Tolak persetujuan untuk user ini"
+              />
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="card-footer text-end bg-light">
+          <button type="submit" class="btn btn-success btn-gradient-kominfo">
+            <i class="bi bi-check-all"></i> Proses Persetujuan Foto Ini
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% endfor %} {% if not sorted_grouped_data %}
+  <div class="col-12">
+    <div class="alert alert-info text-center">
+      Tidak ada absensi foto yang menunggu persetujuan.
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+  // ... (JavaScript Anda tidak berubah) ...
+  document.addEventListener("DOMContentLoaded", function () {
+    const approvalForms = document.querySelectorAll(".approval-form");
+
+    approvalForms.forEach((form) => {
+      const userSelects = form.querySelectorAll(".user-select");
+      const submitButton = form.querySelector('button[type="submit"]');
+
+      function validateUniqueness() {
+        const selectedValues = new Set();
+        let hasDuplicate = false;
+
+        userSelects.forEach((select) => {
+          if (!select.disabled) {
+            const value = select.value;
+            if (value) {
+              if (selectedValues.has(value)) {
+                hasDuplicate = true;
+              }
+              selectedValues.add(value);
+            }
+          }
+        });
+
+        if (hasDuplicate) {
+          submitButton.disabled = true;
+          submitButton.textContent =
+            "User yang sama tidak boleh dipilih dua kali!";
+          submitButton.classList.remove(
+            "btn-success",
+            "btn-gradient-kominfo"
+          );
+          submitButton.classList.add("btn-danger");
+        } else {
+          submitButton.disabled = false;
+          submitButton.innerHTML =
+            '<i class="bi bi-check-all"></i> Proses Persetujuan Foto Ini';
+          submitButton.classList.remove("btn-danger");
+          submitButton.classList.add(
+            "btn-success",
+            "btn-gradient-kominfo"
+          );
+        }
+      }
+
+      userSelects.forEach((select) => {
+        select.addEventListener("change", validateUniqueness);
+      });
+
+      const rejectCheckboxes = form.querySelectorAll(
+        '.reject-toggle input[type="checkbox"]'
+      );
+      rejectCheckboxes.forEach((checkbox) => {
+        checkbox.addEventListener("change", function () {
+          const row = this.closest(".user-approval-row");
+          const selects = row.querySelectorAll("select");
+
+          if (this.checked) {
+            selects.forEach((select) => {
+              select.disabled = true;
+              select.value = "";
+            });
+            validateUniqueness();
+          } else {
+            selects.forEach((select) => (select.disabled = false));
+          }
+        });
+      });
+
+      validateUniqueness();
+    });
+  });
+</script>
+
+{% endblock %}

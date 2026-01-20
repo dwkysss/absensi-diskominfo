@@ -1,10 +1,12 @@
-{% extends 'admin/admin_base.html' %} {% block title %}Pengaturan Aplikasi{%
+{% extends 'admin/admin_base.html' %} {% block title %} Pengaturan Aplikasi {%
 endblock %} {% block content %}
 <h1 class="mb-4">Pengaturan Aplikasi</h1>
 
-<!-- PERBAIKAN: Tambahkan enctype untuk upload file -->
-<form method="POST" enctype="multipart/form-data">
-  <!-- PENAMBAHAN: Card untuk Pengaturan Logo -->
+<form
+  method="POST"
+  enctype="multipart/form-data"
+  action="{{ url_for('admin.settings') }}"
+>
   <div class="card mb-4">
     <div class="card-header">
       <h4>Pengaturan Logo Aplikasi</h4>
@@ -13,7 +15,7 @@ endblock %} {% block content %}
       <div class="mb-3">
         <label>Logo Saat Ini:</label><br />
         <img
-          src="{{ url_for('static', filename='uploads/logo/' + app_logo) }}"
+          src="{{ app_logo }}"
           alt="Logo Saat Ini"
           style="
             max-height: 50px;
@@ -40,7 +42,7 @@ endblock %} {% block content %}
 
   <div class="row">
     <div class="col-md-6">
-      <div class="card">
+      <div class="card h-100">
         <div class="card-header">
           <h4>Konfigurasi Geofencing</h4>
         </div>
@@ -85,7 +87,7 @@ endblock %} {% block content %}
     </div>
 
     <div class="col-md-6">
-      <div class="card">
+      <div class="card h-100">
         <div class="card-header">
           <h4>Konfigurasi Jam Absensi</h4>
         </div>
@@ -106,6 +108,7 @@ endblock %} {% block content %}
               value="{{ settings.get('batas_akhir_masuk', '12:00') }}"
             />
           </div>
+
           <label class="form-label">Batas Waktu Absen Pulang</label>
           <div class="input-group mb-3">
             <input
@@ -122,7 +125,8 @@ endblock %} {% block content %}
               value="{{ settings.get('batas_akhir_pulang', '17:00') }}"
             />
           </div>
-          <label class.="form-label mt-3">Batas Waktu Terlambat</label>
+
+          <label class="form-label mt-3">Batas Waktu Terlambat</label>
           <div class="input-group">
             <input
               type="time"
@@ -136,11 +140,16 @@ endblock %} {% block content %}
     </div>
   </div>
 
-  <div class="d-grid mt-4 mb-4">
-    <button type="submit" class="btn btn-primary btn-lg">
+  <div class="d-grid mt-4 mb-4 gap-2 d-md-flex justify-content-md-end">
+    <a
+      href="{{ url_for('admin.dashboard') }}"
+      class="btn btn-secondary btn-lg px-4"
+    >
+      Batal
+    </a>
+    <button type="submit" class="btn btn-primary btn-lg px-4">
       Simpan Semua Pengaturan
     </button>
   </div>
 </form>
-
 {% endblock %}

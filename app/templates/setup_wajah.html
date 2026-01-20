@@ -2,27 +2,37 @@
 content %}
 <style>
   /* PENAMBAHAN: Wrapper untuk kamera dan overlay */
+  /* === BAGIAN PENTING UNTUK KONSISTENSI OVERLAY === */
   .camera-container {
     position: relative;
-    max-width: 500px; /* Sesuaikan jika perlu */
-    margin: auto;
+    width: 100%;
+    max-width: 420px;
+    margin-inline: auto;
+    /* INI KUNCINYA: Membuat area overlay selalu persegi (1:1). */
+    /* Dengan ini, SVG overlay tidak akan pernah menjadi lonjong. */
+    aspect-ratio: 1 / 1;
+    background: #000;
+    border-radius: 0.75rem;
+    overflow: hidden;
   }
 
   #kamera {
-    width: 100%;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-    transform: scaleX(-1); /* Cerminkan tampilan kamera */
-  }
-
-  /* PENAMBAHAN: Styling untuk overlay */
-  .camera-overlay {
+    /* Pengaturan ini hanya untuk video di latar belakang, */
+    /* agar terlihat bagus mengisi area persegi. */
+    /* TIDAK MEMPENGARUHI BENTUK OVERLAY. */
     position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none; /* Agar tidak menghalangi video */
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+  /* === AKHIR BAGIAN PENTING === */
+
+  .camera-overlay {
+    /* Ini adalah elemen overlay SVG-nya */
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
   .foto-preview-container {
@@ -63,33 +73,27 @@ content %}
   {% endfor %} {% endif %} {% endwith %}
 
   <div class="card p-4 mt-3">
-    <!-- Opsi Kamera -->
     <div class="mb-3">
-      <!-- PENAMBAHAN: Wrapper div untuk kamera -->
-      <div class="camera-container">
+      <div class="camera-container mx-auto">
         <video id="kamera" autoplay playsinline></video>
-        <svg class="camera-overlay" viewBox="0 0 100 100">
+        <svg
+          class="camera-overlay"
+          viewBox="0 0 200 200"
+          preserveAspectRatio="xMidYMid slice"
+        >
           <defs>
             <mask id="face-mask">
-              <rect width="100" height="97.5" fill="white"></rect>
-              <circle cx="50" cy="50" r="38" fill="black"></circle>
+              <rect width="200" height="200" fill="white"></rect>
+              <circle cx="100" cy="85" r="55" fill="black"></circle>
+              <ellipse cx="100" cy="190" rx="80" ry="50" fill="black"></ellipse>
             </mask>
           </defs>
           <rect
-            width="100"
-            height="100"
+            width="200"
+            height="200"
             fill="rgba(0,0,0,0.6)"
             mask="url(#face-mask)"
           ></rect>
-          <circle
-            cx="50"
-            cy="50"
-            r="38"
-            fill="none"
-            stroke="white"
-            stroke-width="0.5"
-            stroke-dasharray="2 2"
-          ></circle>
         </svg>
       </div>
       <div class="d-grid mt-2">
@@ -105,7 +109,6 @@ content %}
 
     <p class="text-center my-2">atau</p>
 
-    <!-- Opsi Upload File -->
     <div class="mb-3">
       <label for="upload-foto" class="form-label"
         >Unggah Foto dari Perangkat</label
@@ -119,23 +122,19 @@ content %}
       />
     </div>
 
-    <!-- Galeri Foto yang Diambil -->
     <div class="mb-3">
       <label class="form-label">Foto Terpilih (minimal 1):</label>
       <div
         id="galeri-foto"
         class="foto-preview-container bg-light p-2 rounded border"
         style="min-height: 100px"
-      >
-        <!-- Thumbnail akan muncul di sini -->
-      </div>
+      ></div>
     </div>
 
-    <!-- Form untuk submit -->
     <form
       id="form-setup-wajah"
       method="POST"
-      action="{{ url_for('setup_wajah') }}"
+      action="{{ url_for('user.setup_wajah') }}"
       enctype="multipart/form-data"
     >
       <div class="d-grid">
@@ -233,7 +232,8 @@ content %}
       formData.append("photos", file);
     });
 
-    fetch("{{ url_for('setup_wajah') }}", {
+    // PERBAIKAN 2: url_for('user.setup_wajah') dalam fetch
+    fetch("{{ url_for('user.setup_wajah') }}", {
       method: "POST",
       body: formData,
       credentials: "include", // Tambahkan ini untuk mengirim cookie sesi
